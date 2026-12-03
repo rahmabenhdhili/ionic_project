@@ -1,0 +1,103 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Inscription</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+
+  <!-- Photo de profil -->
+  <div class="photo-picker" (click)="takePhoto()">
+    @if (photo) {
+      <img [src]="photo" alt="Photo de profil" />
+    } @else {
+      <ion-icon name="camera-outline"></ion-icon>
+      <span>Ajouter une photo</span>
+    }
+  </div>
+  @if (!photo) {
+    <p class="photo-hint">La photo est obligatoire</p>
+  } @else {
+    <p class="photo-hint">Cliquez sur la photo pour la reprendre</p>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <ion-list>
+
+      <ion-item>
+        <ion-input label="Nom" labelPlacement="floating" formControlName="nom"></ion-input>
+      </ion-item>
+      @if (showError('nom')) {
+        <ion-note color="danger">Le nom est obligatoire (2 caractères minimum).</ion-note>
+      }
+
+      <ion-item>
+        <ion-input label="Prénom" labelPlacement="floating" formControlName="prenom"></ion-input>
+      </ion-item>
+      @if (showError('prenom')) {
+        <ion-note color="danger">Le prénom est obligatoire (2 caractères minimum).</ion-note>
+      }
+
+      <!-- Date de naissance : la ligne entière ouvre le calendrier -->
+      <ion-item button="true" detail="false" id="open-birthdate">
+        <ion-label>Date de naissance</ion-label>
+        <ion-note slot="end">{{ birthDateLabel || 'Choisir' }}</ion-note>
+      </ion-item>
+
+      <ion-modal #dateModal trigger="open-birthdate" [keepContentsMounted]="true" class="date-modal">
+        <ng-template>
+          <ion-datetime
+            presentation="date"
+            [preferWheel]="true"
+            locale="fr-FR"
+            [max]="maxDate"
+            min="1900-01-01"
+            formControlName="birthDate"
+            [showDefaultButtons]="true"
+            doneText="Valider"
+            cancelText="Annuler"
+            (ionChange)="onBirthDateChosen(dateModal)"
+            (ionCancel)="dateModal.dismiss()">
+          </ion-datetime>
+        </ng-template>
+      </ion-modal>
+
+      @if (age !== null && !showError('birthDate')) {
+        <ion-note color="medium">Vous avez {{ age }} ans</ion-note>
+      }
+      @if (showError('birthDate')) {
+        <ion-note color="danger">Vous devez avoir entre 12 et 120 ans.</ion-note>
+      }
+
+      <ion-item>
+        <ion-input label="E-mail" labelPlacement="floating" type="email" formControlName="email"></ion-input>
+      </ion-item>
+      @if (showError('email')) {
+        <ion-note color="danger">Adresse e-mail invalide.</ion-note>
+      }
+
+      <ion-item>
+        <ion-input label="Mot de passe" labelPlacement="floating" type="password" formControlName="password"></ion-input>
+      </ion-item>
+      @if (showError('password')) {
+        <ion-note color="danger">6 caractères minimum.</ion-note>
+      }
+
+      <ion-item>
+        <ion-input label="Confirmer le mot de passe" labelPlacement="floating" type="password" formControlName="confirm"></ion-input>
+      </ion-item>
+      @if (form.hasError('mismatch') && form.get('confirm')?.touched) {
+        <ion-note color="danger">Les mots de passe ne correspondent pas.</ion-note>
+      }
+
+    </ion-list>
+
+    <ion-button expand="block" type="submit" [disabled]="form.invalid || !photo || loading">
+      {{ loading ? 'Inscription…' : "S'inscrire" }}
+    </ion-button>
+  </form>
+
+  <p class="ion-text-center">
+    Déjà un compte ? <a routerLink="/login">Se connecter</a>
+  </p>
+</ion-content>
