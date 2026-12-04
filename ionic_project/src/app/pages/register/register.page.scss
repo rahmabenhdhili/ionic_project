@@ -1,0 +1,431 @@
+$accent-light: #60a5fa;
+$accent:       #3b82f6;
+$cyan:         #38bdf8;
+
+/* =========================================================
+   FOND — MOBILE (image verticale, affiches en haut)
+   ========================================================= */
+ion-content {
+  --background:
+    linear-gradient(
+      to bottom,
+      rgba(3, 10, 42, 0) 0%,
+      rgba(3, 10, 42, 0) 28%,
+      rgba(3, 10, 42, 0.85) 42%,
+      #030a2a 55%
+    ),
+    url('/assets/images/register-mobile1.png') center -12vw / 100% auto no-repeat
+    #030a2a;
+}
+
+/* =========================================================
+   MISE EN PAGE — MOBILE
+   ========================================================= */
+.page {
+  min-height: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding:
+    calc(env(safe-area-inset-top) + clamp(150px, 52vw, 290px))
+    clamp(16px, 5vw, 24px)
+    calc(env(safe-area-inset-bottom) + 24px);
+  color: #fff;
+}
+
+.card {
+  width: 100%;
+  max-width: 450px;
+  animation: rise 0.6s ease-out;
+}
+
+
+.title-icon {
+  display: none;
+}
+
+/* =========================================================
+   TITRES
+   ========================================================= */
+h1 {
+  margin: 0 0 6px;
+  text-align: center;
+  font-size: clamp(26px, 7vw, 32px);
+  font-weight: 700;
+  letter-spacing: -0.3px;
+  color: #fff;
+  text-shadow: 0 4px 20px rgba(0, 0, 0, 0.8);
+
+  .accent {
+    background: linear-gradient(90deg, $cyan, $accent);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    text-shadow: none;
+  }
+}
+
+.subtitle {
+  margin: 0;
+  text-align: center;
+  font-size: clamp(13px, 3.6vw, 15px);
+  color: rgba(255, 255, 255, 0.85);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
+}
+
+.divider {
+  width: 56px;
+  height: 3px;
+  margin: 12px auto 16px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, $cyan, $accent);
+  box-shadow: 0 0 12px rgba(59, 130, 246, 0.8);
+}
+
+/* =========================================================
+   PHOTO DE PROFIL — anneau dégradé cyan → bleu
+   ========================================================= */
+.avatar {
+  position: relative;
+  width: clamp(80px, 22vw, 96px);
+  aspect-ratio: 1;
+  margin: 0 auto 6px;
+  padding: 3px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  cursor: pointer;
+  background: linear-gradient(135deg, $cyan, $accent);
+  box-shadow: 0 0 24px rgba(59, 130, 246, 0.45);
+  transition: transform 0.2s;
+
+  &:hover {
+    transform: scale(1.04);
+  }
+}
+
+/* Photo manquante : le cercle pulse pour attirer l'œil */
+.avatar.empty {
+  animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(96, 165, 250, 0.55), 0 0 24px rgba(59, 130, 246, 0.45);
+  }
+  50% {
+    box-shadow: 0 0 0 12px rgba(96, 165, 250, 0), 0 0 34px rgba(59, 130, 246, 0.7);
+  }
+}
+
+.avatar-inner {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: #0a1640;
+
+  ion-icon {
+    font-size: clamp(42px, 12vw, 52px);
+    color: rgba(255, 255, 255, 0.75);
+  }
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+/* Badge caméra bleu */
+.badge {
+  position: absolute;
+  right: -4px;
+  bottom: 2px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, $cyan, $accent);
+  border: 2px solid #0a1640;
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.6);
+  transition: background 0.3s;
+
+  ion-icon {
+    font-size: 15px;
+    color: #fff;
+  }
+
+  /* Photo prise : badge vert avec une coche */
+  &.done {
+    background: linear-gradient(135deg, #4ade80, #16a34a);
+    box-shadow: 0 4px 12px rgba(22, 163, 74, 0.5);
+  }
+}
+
+/* Texte sous la photo : invitation en bleu, confirmation en vert */
+.avatar-hint {
+  margin: 0 0 16px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: $accent-light;
+
+  &.ok {
+    color: #86efac;
+  }
+}
+
+/* =========================================================
+   CHAMPS — verre subtil
+   ========================================================= */
+.row {
+  display: flex;
+  gap: 10px;
+
+  > div {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+.field {
+  --background: transparent;
+  --color: #fff;
+  --placeholder-color: rgba(255, 255, 255, 0.85);
+  --placeholder-opacity: 1;
+  --padding-start: 14px;
+  --padding-end: 10px;
+  min-height: 46px;
+  margin-bottom: 12px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: rgba(8, 20, 62, 0.6);
+  border: 1px solid rgba(147, 197, 253, 0.2);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #fff;
+  font-size: 14px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+
+  ion-icon {
+    margin-right: 10px;
+    font-size: 18px;
+    color: #fff;
+  }
+}
+
+ion-input.field.has-focus {
+  border-color: $accent-light;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+}
+
+.date-field {
+  display: flex;
+  align-items: center;
+  height: 46px;
+  padding: 0 14px;
+  box-sizing: border-box;
+  cursor: pointer;
+
+  &:hover {
+    border-color: $accent-light;
+  }
+
+  &.invalid {
+    border-color: #f87171;
+  }
+
+  .placeholder {
+    color: rgba(255, 255, 255, 0.85);
+  }
+
+  .chevron {
+    margin: 0 0 0 auto;
+    font-size: 18px;
+  }
+}
+
+.error {
+  display: block;
+  margin: -6px 0 10px 6px;
+  font-size: 12px;
+  color: #fca5a5;
+}
+
+/* =========================================================
+   BOUTON — dégradé 
+   ========================================================= */
+ion-button.submit {
+  --background: linear-gradient(90deg, #38bdf8 0%, #3b82f6 45%, #1d4ed8 100%);
+  --background-hover: linear-gradient(90deg, #0ea5e9 0%, #2563eb 45%, #1e40af 100%);
+  --color: #fff;
+  --border-radius: 999px;
+  --box-shadow: 0 10px 30px rgba(59, 130, 246, 0.5);
+  height: 52px;
+  margin-top: 10px;
+  font-size: 17px;
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: 0;
+
+  ion-icon {
+    margin-left: 10px;
+  }
+}
+
+/* =========================================================
+   LIEN DE CONNEXION
+   ========================================================= */
+.footer {
+  margin: 18px 0 0;
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.8;
+  color: rgba(255, 255, 255, 0.9);
+
+  a {
+    color: $accent-light;
+    font-weight: 700;
+    text-decoration: none;
+    border-bottom: 2px solid $accent-light;
+    padding-bottom: 2px;
+  }
+}
+
+/* =========================================================
+   TRÈS PETITS TÉLÉPHONES (< 340 px)
+   ========================================================= */
+@media (max-width: 339px) {
+  .row {
+    flex-direction: column;
+    gap: 0;
+  }
+}
+
+/* =========================================================
+   PC / TABLETTE (≥ 768 px)
+   Image horizontale (bobine à gauche, affiches à droite),
+   carte de verre centrée, page fixe sans défilement.
+   ========================================================= */
+@media (min-width: 768px) {
+  ion-content {
+    --background:
+      url('/assets/images/register-desktop2.png') center / cover no-repeat
+      #030a2a;
+  }
+
+  ion-content::part(scroll) {
+    overflow-y: hidden;
+  }
+
+  .page {
+    height: 100%;
+    min-height: 0;
+    justify-content: center;
+    padding: 3vh 24px;
+  }
+
+  .card {
+    padding: 3vh 40px 2.5vh;
+    border-radius: 28px;
+    box-sizing: border-box;
+    background: rgba(6, 16, 52, 0.55);
+    border: 1px solid rgba(96, 165, 250, 0.3);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55), 0 0 40px rgba(59, 130, 246, 0.15);
+  }
+
+  .title-icon {
+    display: block;
+    margin: 0 auto 6px;
+    font-size: 42px;
+    color: #fff;
+  }
+
+  h1 {
+    font-size: 32px;
+  }
+
+  .divider {
+    margin: 10px auto 14px;
+  }
+
+  .avatar {
+    width: 84px;
+  }
+
+  .avatar-hint {
+    margin-bottom: 14px;
+  }
+
+  .field,
+  .date-field {
+    min-height: 42px;
+    margin-bottom: 10px;
+  }
+
+  .date-field {
+    height: 42px;
+  }
+
+  ion-button.submit {
+    height: 48px;
+    margin-top: 6px;
+  }
+
+  .footer {
+    margin-top: 12px;
+  }
+}
+
+/* PC avec un écran peu haut : encore plus compact */
+@media (min-width: 768px) and (max-height: 760px) {
+  .title-icon { display: none; }
+  h1 { font-size: 26px; }
+  .subtitle { font-size: 13px; }
+  .divider { margin: 8px auto 10px; }
+  .avatar { width: 68px; }
+  .avatar-hint { margin-bottom: 10px; }
+  .field, .date-field { min-height: 40px; margin-bottom: 8px; }
+  .date-field { height: 40px; }
+  ion-button.submit { height: 44px; }
+  .footer { line-height: 1.5; }
+}
+
+/* =========================================================
+   CALENDRIER — bleu
+   ========================================================= */
+ion-modal.date-modal {
+  --width: min(340px, 92vw);
+  --height: auto;
+  --background: transparent;
+  --box-shadow: none;
+  --border-radius: 22px;
+  --backdrop-opacity: 0.7;
+}
+
+ion-datetime {
+  width: 100%;
+  --background: #0a1640;
+  --background-rgb: 10, 22, 64;
+  --wheel-fade-background-rgb: 10, 22, 64;
+  --wheel-highlight-background: rgba(59, 130, 246, 0.22);
+  --wheel-highlight-border-radius: 12px;
+  color: #fff;
+  border: 1px solid rgba(96, 165, 250, 0.3);
+  border-radius: 22px;
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6), 0 0 30px rgba(59, 130, 246, 0.2);
+}
+
+/* =========================================================
+   ANIMATION
+   ========================================================= */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: none; }
+}

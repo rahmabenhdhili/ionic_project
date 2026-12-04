@@ -1,4 +1,3 @@
-
 import { bootstrapApplication } from '@angular/platform-browser';
 
 import {
@@ -21,6 +20,9 @@ import { provideFirebaseApp, initializeApp } from '@angular/fire/app';
 import { provideAuth, getAuth } from '@angular/fire/auth';
 import { provideFirestore, getFirestore } from '@angular/fire/firestore';
 import { provideStorage, getStorage } from '@angular/fire/storage';
+
+// Caméra dans le navigateur
+import { defineCustomElements } from '@ionic/pwa-elements/loader';
 
 bootstrapApplication(AppComponent, {
   providers: [
@@ -50,3 +52,6 @@ bootstrapApplication(AppComponent, {
 
   ],
 });
+
+// Active l'affichage de la caméra dans le navigateur (tests sur ordinateur)
+defineCustomElements(window);

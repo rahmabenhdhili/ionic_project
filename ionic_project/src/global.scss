@@ -1,37 +1,87 @@
-/*
- * App Global CSS
- * ----------------------------------------------------------------------------
- * Put style rules here that you want to apply globally. These styles are for
- * the entire app and not just one component. Additionally, this file can be
- * used as an entry point to import other CSS/Sass files to be included in the
- * output CSS.
- * For more information on global stylesheets, visit the documentation:
- * https://ionicframework.com/docs/layout/global-stylesheets
- */
-
-/* Core CSS required for Ionic components to work properly */
 @import "@ionic/angular/css/core.css";
-
-/* Basic CSS for apps built with Ionic */
 @import "@ionic/angular/css/normalize.css";
 @import "@ionic/angular/css/structure.css";
 @import "@ionic/angular/css/typography.css";
 @import "@ionic/angular/css/display.css";
-
-/* Optional CSS utils that can be commented out */
 @import "@ionic/angular/css/padding.css";
 @import "@ionic/angular/css/float-elements.css";
 @import "@ionic/angular/css/text-alignment.css";
 @import "@ionic/angular/css/text-transformation.css";
 @import "@ionic/angular/css/flex-utils.css";
-
-/**
- * Ionic Dark Mode
- * -----------------------------------------------------
- * For more info, please see:
- * https://ionicframework.com/docs/theming/dark-mode
- */
-
-/* @import "@ionic/angular/css/palettes/dark.always.css"; */
-/* @import "@ionic/angular/css/palettes/dark.class.css"; */
 @import '@ionic/angular/css/palettes/dark.system.css';
+
+/* =========================================================
+   Fenêtre de confirmation de déconnexion
+   (dans global.scss car Ionic crée la fenêtre hors de la page)
+   ========================================================= */
+ion-alert.logout-alert {
+  --background: #0a1640;
+  --max-width: 340px;
+  --backdrop-opacity: 0.75;
+
+  .alert-wrapper {
+    border-radius: 22px;
+    border: 1px solid rgba(96, 165, 250, 0.3);
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6), 0 0 30px rgba(59, 130, 246, 0.2);
+  }
+
+  /* Titre centré */
+  .alert-head {
+    padding-top: 26px;
+    text-align: center;
+  }
+
+  .alert-title {
+    color: #fff;
+    font-size: 20px;
+    font-weight: 700;
+  }
+
+  /* Message centré */
+  .alert-message {
+    padding-bottom: 20px;
+    text-align: center;
+    font-size: 15px;
+    color: rgba(255, 255, 255, 0.75);
+  }
+
+  /* Les deux boutons côte à côte */
+  .alert-button-group {
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: center;
+    gap: 10px;
+    padding: 0 18px 20px;
+  }
+
+   button.alert-button {
+    flex: 1;
+    margin: 0;
+    min-width: 0;
+    height: 44px;
+    border-radius: 999px;
+    font-size: 15px;
+    font-weight: 600;
+    text-transform: none;
+    text-align: center;              /* texte centré dans le bouton */
+
+    .alert-button-inner {
+      width: 100%;
+      justify-content: center !important;   /* remplace l'alignement à droite d'Ionic */
+    }
+  }
+
+  /* Annuler : bouton discret */
+  button.btn-cancel {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+  }
+
+  /* Se déconnecter : bouton rouge */
+  button.btn-logout {
+    color: #fff;
+    background: linear-gradient(90deg, #f87171, #dc2626);
+    box-shadow: 0 8px 20px rgba(220, 38, 38, 0.35);
+  }
+}
