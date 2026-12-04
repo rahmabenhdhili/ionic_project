@@ -1,0 +1,233 @@
+/* =========================================================
+   Couleurs du thème bleu royal (identiques à Register)
+   ========================================================= */
+$accent-light: #60a5fa;
+$accent:       #3b82f6;
+$cyan:         #38bdf8;
+
+/* =========================================================
+   FOND — MOBILE (même image que Register)
+   ========================================================= */
+ion-content {
+  --background:
+    linear-gradient(
+      to bottom,
+      rgba(3, 10, 42, 0) 0%,
+      rgba(3, 10, 42, 0) 28%,
+      rgba(3, 10, 42, 0.85) 42%,
+      #030a2a 55%
+    ),
+    url('/assets/images/register-mobile1.png') center -12vw / 100% auto no-repeat
+    #030a2a;
+}
+
+/* =========================================================
+   MISE EN PAGE — MOBILE
+   ========================================================= */
+.page {
+  min-height: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding:
+    calc(env(safe-area-inset-top) + clamp(150px, 52vw, 290px))
+    clamp(16px, 5vw, 24px)
+    calc(env(safe-area-inset-bottom) + 24px);
+  color: #fff;
+}
+
+.card {
+  width: 100%;
+  max-width: 450px;
+  animation: rise 0.6s ease-out;
+}
+
+/* Icône au-dessus du titre : PC seulement */
+.title-icon {
+  display: none;
+}
+
+/* =========================================================
+   TITRES
+   ========================================================= */
+h1 {
+  margin: 0 0 6px;
+  text-align: center;
+  font-size: clamp(26px, 7vw, 32px);
+  font-weight: 700;
+  letter-spacing: -0.3px;
+  color: #fff;
+  text-shadow: 0 4px 20px rgba(0, 0, 0, 0.8);
+
+  .accent {
+    background: linear-gradient(90deg, $cyan, $accent);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    text-shadow: none;
+  }
+}
+
+.subtitle {
+  margin: 0;
+  text-align: center;
+  font-size: clamp(13px, 3.6vw, 15px);
+  color: rgba(255, 255, 255, 0.85);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
+}
+
+.divider {
+  width: 56px;
+  height: 3px;
+  margin: 12px auto 24px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, $cyan, $accent);
+  box-shadow: 0 0 12px rgba(59, 130, 246, 0.8);
+}
+
+/* =========================================================
+   CHAMPS — verre subtil
+   ========================================================= */
+.field {
+  --background: transparent;
+  --color: #fff;
+  --placeholder-color: rgba(255, 255, 255, 0.85);
+  --placeholder-opacity: 1;
+  --padding-start: 14px;
+  --padding-end: 10px;
+  min-height: 48px;
+  margin-bottom: 14px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: rgba(8, 20, 62, 0.6);
+  border: 1px solid rgba(147, 197, 253, 0.2);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #fff;
+  font-size: 14px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+
+  ion-icon {
+    margin-right: 10px;
+    font-size: 18px;
+    color: #fff;
+  }
+}
+
+ion-input.field.has-focus {
+  border-color: $accent-light;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+}
+
+.error {
+  display: block;
+  margin: -8px 0 12px 6px;
+  font-size: 12px;
+  color: #fca5a5;
+}
+
+/* =========================================================
+   BOUTON — dégradé cyan → bleu royal
+   ========================================================= */
+ion-button.submit {
+  --background: linear-gradient(90deg, #38bdf8 0%, #3b82f6 45%, #1d4ed8 100%);
+  --background-hover: linear-gradient(90deg, #0ea5e9 0%, #2563eb 45%, #1e40af 100%);
+  --color: #fff;
+  --border-radius: 999px;
+  --box-shadow: 0 10px 30px rgba(59, 130, 246, 0.5);
+  height: 52px;
+  margin-top: 10px;
+  font-size: 17px;
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: 0;
+
+  ion-icon {
+    margin-left: 10px;
+  }
+}
+
+/* =========================================================
+   LIEN D'INSCRIPTION
+   ========================================================= */
+.footer {
+  margin: 20px 0 0;
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.8;
+  color: rgba(255, 255, 255, 0.9);
+
+  a {
+    color: $accent-light;
+    font-weight: 700;
+    text-decoration: none;
+    border-bottom: 2px solid $accent-light;
+    padding-bottom: 2px;
+  }
+}
+
+/* =========================================================
+   PC / TABLETTE (≥ 768 px)
+   Même image et même carte de verre que Register,
+   page fixe sans défilement.
+   ========================================================= */
+@media (min-width: 768px) {
+  ion-content {
+    --background:
+      url('/assets/images/register-desktop2.png') center / cover no-repeat
+      #030a2a;
+  }
+
+  ion-content::part(scroll) {
+    overflow-y: hidden;
+  }
+
+  .page {
+    height: 100%;
+    min-height: 0;
+    justify-content: center;
+    padding: 3vh 24px;
+  }
+
+  .card {
+    padding: 36px 40px 30px;
+    border-radius: 28px;
+    box-sizing: border-box;
+    background: rgba(6, 16, 52, 0.55);
+    border: 1px solid rgba(96, 165, 250, 0.3);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55), 0 0 40px rgba(59, 130, 246, 0.15);
+  }
+
+  .title-icon {
+    display: block;
+    margin: 0 auto 6px;
+    font-size: 42px;
+    color: #fff;
+  }
+
+  h1 {
+    font-size: 32px;
+  }
+
+  /* Lien d'inscription sur une seule ligne */
+  .footer {
+    br {
+      display: none;
+    }
+
+    a {
+      margin-left: 6px;
+    }
+  }
+}
+
+/* =========================================================
+   ANIMATION
+   ========================================================= */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: none; }
+}
