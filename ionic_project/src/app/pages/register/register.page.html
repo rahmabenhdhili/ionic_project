@@ -1,103 +1,116 @@
-<ion-header>
-  <ion-toolbar>
-    <ion-title>Inscription</ion-title>
-  </ion-toolbar>
-</ion-header>
+<ion-content [fullscreen]="true">
+  <div class="page">
+    <div class="card">
 
-<ion-content class="ion-padding">
+      <!-- Icône (PC seulement) -->
+      <ion-icon class="title-icon" name="film-outline"></ion-icon>
 
-  <!-- Photo de profil -->
-  <div class="photo-picker" (click)="takePhoto()">
-    @if (photo) {
-      <img [src]="photo" alt="Photo de profil" />
-    } @else {
-      <ion-icon name="camera-outline"></ion-icon>
-      <span>Ajouter une photo</span>
-    }
+      <!-- Titre -->
+      <h1>Créer un <span class="accent">compte</span></h1>
+      <p class="subtitle">Rejoignez la communauté des cinéphiles !</p>
+      <div class="divider"></div>
+
+      <!-- Photo de profil -->
+      <div class="avatar" [class.empty]="!photo" (click)="takePhoto()">
+        <div class="avatar-inner">
+          @if (photo) {
+            <img [src]="photo" alt="Photo de profil" />
+          } @else {
+            <ion-icon name="person"></ion-icon>
+          }
+        </div>
+        <span class="badge" [class.done]="photo">
+          <ion-icon [name]="photo ? 'checkmark' : 'camera'"></ion-icon>
+        </span>
+      </div>
+      @if (photo) {
+        <p class="avatar-hint ok">Photo ajoutée ✓ · touchez pour la changer</p>
+      } @else {
+        <p class="avatar-hint">Ajoutez votre photo pour continuer</p>
+      }
+
+      <form [formGroup]="form" (ngSubmit)="submit()">
+
+        <!-- Nom et prénom -->
+        <div class="row">
+          <div>
+            <ion-input class="field" placeholder="Nom" aria-label="Nom" formControlName="nom">
+              <ion-icon slot="start" name="person-outline"></ion-icon>
+            </ion-input>
+            @if (showError('nom')) { <span class="error">2 caractères minimum</span> }
+          </div>
+          <div>
+            <ion-input class="field" placeholder="Prénom" aria-label="Prénom" formControlName="prenom">
+              <ion-icon slot="start" name="person-outline"></ion-icon>
+            </ion-input>
+            @if (showError('prenom')) { <span class="error">2 caractères minimum</span> }
+          </div>
+        </div>
+
+        <!-- Date de naissance -->
+        <div class="field date-field" id="open-birthdate" [class.invalid]="showError('birthDate')">
+          <ion-icon name="calendar-outline"></ion-icon>
+          @if (birthDateLabel) {
+            <span>{{ birthDateLabel }} · {{ age }} ans</span>
+          } @else {
+            <span class="placeholder">Date de naissance</span>
+          }
+          <ion-icon class="chevron" name="chevron-down"></ion-icon>
+        </div>
+
+        <ion-modal #dateModal trigger="open-birthdate" [keepContentsMounted]="true" class="date-modal">
+          <ng-template>
+            <ion-datetime
+              presentation="date"
+              [preferWheel]="true"
+              locale="fr-FR"
+              [max]="maxDate"
+              min="1900-01-01"
+              formControlName="birthDate"
+              [showDefaultButtons]="true"
+              doneText="Valider"
+              cancelText="Annuler"
+              (ionChange)="onBirthDateChosen(dateModal)"
+              (ionCancel)="dateModal.dismiss()">
+            </ion-datetime>
+          </ng-template>
+        </ion-modal>
+        @if (showError('birthDate')) { <span class="error">Vous devez avoir entre 12 et 120 ans</span> }
+
+        <!-- E-mail -->
+        <ion-input class="field" type="email" placeholder="Adresse e-mail" aria-label="Adresse e-mail" formControlName="email">
+          <ion-icon slot="start" name="mail-outline"></ion-icon>
+        </ion-input>
+        @if (showError('email')) { <span class="error">Adresse e-mail invalide</span> }
+
+        <!-- Mot de passe -->
+        <ion-input class="field" type="password" placeholder="Mot de passe" aria-label="Mot de passe" formControlName="password">
+          <ion-icon slot="start" name="lock-closed-outline"></ion-icon>
+          <ion-input-password-toggle slot="end" color="medium"></ion-input-password-toggle>
+        </ion-input>
+        @if (showError('password')) { <span class="error">6 caractères minimum</span> }
+
+        <!-- Confirmation -->
+        <ion-input class="field" type="password" placeholder="Confirmer le mot de passe" aria-label="Confirmer le mot de passe" formControlName="confirm">
+          <ion-icon slot="start" name="lock-closed-outline"></ion-icon>
+          <ion-input-password-toggle slot="end" color="medium"></ion-input-password-toggle>
+        </ion-input>
+        @if (form.hasError('mismatch') && form.get('confirm')?.touched) {
+          <span class="error">Les mots de passe ne correspondent pas</span>
+        }
+
+        <!-- Bouton -->
+        <ion-button class="submit" expand="block" type="submit" [disabled]="form.invalid || !photo || loading">
+          {{ loading ? 'Création…' : "S'inscrire" }}
+          <ion-icon slot="end" name="arrow-forward"></ion-icon>
+        </ion-button>
+      </form>
+
+      <p class="footer">
+        Vous avez déjà un compte ?<br />
+        <a routerLink="/login">Se connecter</a>
+      </p>
+
+    </div>
   </div>
-  @if (!photo) {
-    <p class="photo-hint">La photo est obligatoire</p>
-  } @else {
-    <p class="photo-hint">Cliquez sur la photo pour la reprendre</p>
-  }
-
-  <form [formGroup]="form" (ngSubmit)="submit()">
-    <ion-list>
-
-      <ion-item>
-        <ion-input label="Nom" labelPlacement="floating" formControlName="nom"></ion-input>
-      </ion-item>
-      @if (showError('nom')) {
-        <ion-note color="danger">Le nom est obligatoire (2 caractères minimum).</ion-note>
-      }
-
-      <ion-item>
-        <ion-input label="Prénom" labelPlacement="floating" formControlName="prenom"></ion-input>
-      </ion-item>
-      @if (showError('prenom')) {
-        <ion-note color="danger">Le prénom est obligatoire (2 caractères minimum).</ion-note>
-      }
-
-      <!-- Date de naissance : la ligne entière ouvre le calendrier -->
-      <ion-item button="true" detail="false" id="open-birthdate">
-        <ion-label>Date de naissance</ion-label>
-        <ion-note slot="end">{{ birthDateLabel || 'Choisir' }}</ion-note>
-      </ion-item>
-
-      <ion-modal #dateModal trigger="open-birthdate" [keepContentsMounted]="true" class="date-modal">
-        <ng-template>
-          <ion-datetime
-            presentation="date"
-            [preferWheel]="true"
-            locale="fr-FR"
-            [max]="maxDate"
-            min="1900-01-01"
-            formControlName="birthDate"
-            [showDefaultButtons]="true"
-            doneText="Valider"
-            cancelText="Annuler"
-            (ionChange)="onBirthDateChosen(dateModal)"
-            (ionCancel)="dateModal.dismiss()">
-          </ion-datetime>
-        </ng-template>
-      </ion-modal>
-
-      @if (age !== null && !showError('birthDate')) {
-        <ion-note color="medium">Vous avez {{ age }} ans</ion-note>
-      }
-      @if (showError('birthDate')) {
-        <ion-note color="danger">Vous devez avoir entre 12 et 120 ans.</ion-note>
-      }
-
-      <ion-item>
-        <ion-input label="E-mail" labelPlacement="floating" type="email" formControlName="email"></ion-input>
-      </ion-item>
-      @if (showError('email')) {
-        <ion-note color="danger">Adresse e-mail invalide.</ion-note>
-      }
-
-      <ion-item>
-        <ion-input label="Mot de passe" labelPlacement="floating" type="password" formControlName="password"></ion-input>
-      </ion-item>
-      @if (showError('password')) {
-        <ion-note color="danger">6 caractères minimum.</ion-note>
-      }
-
-      <ion-item>
-        <ion-input label="Confirmer le mot de passe" labelPlacement="floating" type="password" formControlName="confirm"></ion-input>
-      </ion-item>
-      @if (form.hasError('mismatch') && form.get('confirm')?.touched) {
-        <ion-note color="danger">Les mots de passe ne correspondent pas.</ion-note>
-      }
-
-    </ion-list>
-
-    <ion-button expand="block" type="submit" [disabled]="form.invalid || !photo || loading">
-      {{ loading ? 'Inscription…' : "S'inscrire" }}
-    </ion-button>
-  </form>
-
-  <p class="ion-text-center">
-    Déjà un compte ? <a routerLink="/login">Se connecter</a>
-  </p>
 </ion-content>

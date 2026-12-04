@@ -10,13 +10,15 @@ import {
 } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import {
-  IonContent, IonHeader, IonTitle, IonToolbar,
-  IonList, IonItem, IonInput, IonButton, IonNote, IonLabel,
-  IonDatetime, IonModal, IonIcon,
+  IonContent, IonInput, IonInputPasswordToggle, IonButton, IonIcon,
+  IonDatetime, IonModal,
   ToastController
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { cameraOutline } from 'ionicons/icons';
+import {
+  filmOutline, arrowForward, person, camera, checkmark, chevronDown,
+  personOutline, calendarOutline, mailOutline, lockClosedOutline
+} from 'ionicons/icons';
 
 import { Auth } from '../../services/auth';
 import { Photo } from '../../services/photo';
@@ -55,9 +57,8 @@ function passwordsMatch(group: AbstractControl): ValidationErrors | null {
   styleUrls: ['./register.page.scss'],
   imports: [
     ReactiveFormsModule, RouterLink,
-    IonContent, IonHeader, IonTitle, IonToolbar,
-    IonList, IonItem, IonInput, IonButton, IonNote, IonLabel,
-    IonDatetime, IonModal, IonIcon
+    IonContent, IonInput, IonInputPasswordToggle, IonButton, IonIcon,
+    IonDatetime, IonModal
   ]
 })
 export class RegisterPage {
@@ -74,7 +75,11 @@ export class RegisterPage {
     private router: Router,
     private toastCtrl: ToastController
   ) {
-    addIcons({ cameraOutline });
+    // Icônes utilisées dans la page
+    addIcons({
+      filmOutline, arrowForward, person, camera, checkmark, chevronDown,
+      personOutline, calendarOutline, mailOutline, lockClosedOutline
+    });
 
     this.form = this.fb.group({
       nom:       ['', [Validators.required, Validators.minLength(2)]],
@@ -92,7 +97,7 @@ export class RegisterPage {
     return value ? computeAge(value) : null;
   }
 
-  // Date affichée dans la ligne (format français)
+  // Texte affiché dans le champ date
   get birthDateLabel(): string {
     const value = this.form.get('birthDate')?.value;
     return value ? new Date(value).toLocaleDateString('fr-FR') : '';
