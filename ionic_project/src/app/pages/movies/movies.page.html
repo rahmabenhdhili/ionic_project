@@ -1,40 +1,55 @@
-
 <ion-header>
   <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/home"></ion-back-button>
+    </ion-buttons>
     <ion-title>Movie Collection</ion-title>
   </ion-toolbar>
 </ion-header>
 
 <ion-content>
-  <div class="catalogue-container">
+  <div class="container">
 
     <h1>Discover Movies</h1>
     <p class="subtitle">Find your next favourite film</p>
-<p style="color: white;">
-  Movies found: {{ tabMovies.length }}
-</p>
-    <ion-grid>
-      <ion-row>
-        @for (movie of tabMovies; track movie.id) {
-          <ion-col size="6">
 
-            <ion-card class="movie-card">
+    <ion-searchbar
+      placeholder="Rechercher un film"
+      [debounce]="400"
+      (ionInput)="rechercher($event)"
+    ></ion-searchbar>
 
-              <ion-img [src]="'https://image.tmdb.org/t/p/w500' + movie.poster_path"></ion-img>
-
-             <ion-card-content>
-               <h2>{{ movie.title }}</h2>
-               <p>{{ movie.overview }}</p>
-               <p>{{ movie.release_date }}</p>
-               <p>Movie ID: {{ movie.id }}</p>
-             </ion-card-content>
-
-            </ion-card>
-
-          </ion-col>
-        }
-      </ion-row>
-    </ion-grid>
+    @if (chargement()) {
+      <div class="center"><ion-spinner></ion-spinner></div>
+    } @else if (tabMovies().length === 0) {
+      <p class="subtitle center">Aucun film trouvé.</p>
+    } @else {
+      <ion-grid>
+        <ion-row>
+          @for (movie of tabMovies(); track movie.id) {
+            <ion-col size="6" size-md="4" size-lg="3">
+              <ion-card class="movie-card" (click)="goToDetails(movie.id)">
+                @if (affiche(movie); as url) {
+                  <img [src]="url" [alt]="movie.title" />
+                } @else {
+                  <div class="no-poster">
+                    <ion-icon name="image-outline"></ion-icon>
+                  </div>
+                }
+                <ion-card-content>
+                  <h2>{{ movie.title }}</h2>
+                  <p>
+                    {{ annee(movie) }} ·
+                    <ion-icon name="star"></ion-icon>
+                    {{ movie.vote_average.toFixed(1) }}
+                  </p>
+                </ion-card-content>
+              </ion-card>
+            </ion-col>
+          }
+        </ion-row>
+      </ion-grid>
+    }
 
   </div>
 </ion-content>
