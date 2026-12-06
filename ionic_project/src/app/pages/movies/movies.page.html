@@ -1,30 +1,39 @@
 
 <ion-header>
-  <ion-toolbar color="primary">
-    <ion-title>Movie Catalogue</ion-title>
+  <ion-toolbar>
+    <ion-title>Movie Collection</ion-title>
   </ion-toolbar>
 </ion-header>
 
 <ion-content>
-  <div class="ion-margin">
+  <div class="catalogue-container">
 
-    <strong>Discover our movies:</strong>
+    <h1>Discover Movies</h1>
+    <p class="subtitle">Find your next favourite film</p>
 
-    <ion-list>
-      @for (movie of tabMovies; track $index) {
-        <ion-item>
-          <ion-thumbnail slot="start">
-            <ion-img [src]="movie.poster"></ion-img>
-          </ion-thumbnail>
+    <ion-grid>
+      <ion-row>
+        @for (movie of tabMovies; track movie.id) {
+          <ion-col size="6">
 
-          <ion-label>
-            <h2>{{ movie.title }}</h2>
-            <p>{{ movie.year }}</p>
-            <p>{{ movie.genres.join(', ') }}</p>
-          </ion-label>
-        </ion-item>
-      }
-    </ion-list>
+            <ion-card class="movie-card">
+
+              <ion-img [src]="movie.poster"></ion-img>
+
+              <ion-card-content>
+                <h2>{{ movie.title }}</h2>
+
+                <p>{{ movie.year }}</p>
+
+                <p>{{ movie.genres.join(' • ') }}</p>
+              </ion-card-content>
+
+            </ion-card>
+
+          </ion-col>
+        }
+      </ion-row>
+    </ion-grid>
 
   </div>
 </ion-content>
