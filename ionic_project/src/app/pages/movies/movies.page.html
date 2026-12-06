@@ -10,7 +10,9 @@
 
     <h1>Discover Movies</h1>
     <p class="subtitle">Find your next favourite film</p>
-
+<p style="color: white;">
+  Movies found: {{ tabMovies.length }}
+</p>
     <ion-grid>
       <ion-row>
         @for (movie of tabMovies; track movie.id) {
@@ -18,15 +20,14 @@
 
             <ion-card class="movie-card">
 
-              <ion-img [src]="movie.poster"></ion-img>
+              <ion-img [src]="'https://image.tmdb.org/t/p/w500' + movie.poster_path"></ion-img>
 
-              <ion-card-content>
-                <h2>{{ movie.title }}</h2>
-
-                <p>{{ movie.year }}</p>
-
-                <p>{{ movie.genres.join(' • ') }}</p>
-              </ion-card-content>
+             <ion-card-content>
+               <h2>{{ movie.title }}</h2>
+               <p>{{ movie.overview }}</p>
+               <p>{{ movie.release_date }}</p>
+               <p>Movie ID: {{ movie.id }}</p>
+             </ion-card-content>
 
             </ion-card>
 
