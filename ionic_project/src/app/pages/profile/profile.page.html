@@ -1,0 +1,122 @@
+<ion-content [fullscreen]="true">
+  <div class="cinema">
+
+    <!-- Décor : projecteur + pellicules -->
+    <span class="beam"></span>
+    <span class="strip strip-left"></span>
+    <span class="strip strip-right"></span>
+
+    <ion-buttons class="back">
+      <ion-back-button defaultHref="/home" text=""></ion-back-button>
+    </ion-buttons>
+
+    @if (loading) {
+      <ion-spinner name="crescent"></ion-spinner>
+    } @else if (profile) {
+
+      <!-- ===== LE TICKET ===== -->
+      <div class="ticket">
+
+        <!-- Partie haute -->
+        <div class="ticket-top">
+          <p class="ticket-label"><ion-icon name="film-outline"></ion-icon> PROFIL</p>
+
+          <!-- Photo dans la bobine qui tourne -->
+          <div class="reel" [class.editable]="editing" (click)="changePhoto()">
+            <span class="reel-ring"></span>
+            <span class="reel-dash"></span>
+            <div class="reel-photo">
+              @if (photo) {
+                <img [src]="photo" alt="Photo de profil" />
+              } @else {
+                <ion-icon name="person"></ion-icon>
+              }
+            </div>
+            @if (editing) {
+              <span class="badge"><ion-icon name="camera"></ion-icon></span>
+            }
+          </div>
+
+          @if (editing) {
+            <p class="hint">{{ photoChanged ? 'Nouvelle photo — pensez à enregistrer' : 'Touchez la photo pour la changer' }}</p>
+          }
+
+          <h1>{{ profile.prenom }} {{ profile.nom }}</h1>
+          <div class="meta">
+            <span class="vip"><ion-icon name="star"></ion-icon>{{ profile.role === 'admin' ? 'ADMIN' : 'MEMBRE' }}</span>
+            <span class="email">{{ profile.email }}</span>
+          </div>
+        </div>
+
+        <!-- Découpe du ticket -->
+        <div class="tear"></div>
+
+        <!-- Partie basse -->
+        <div class="ticket-bottom">
+          @if (!editing) {
+
+            <div class="fields">
+              <div class="field-col">
+                <span>ÂGE</span>
+                <strong>{{ profile.age }}</strong>
+              </div>
+              <div class="field-col">
+                <span>SÉANCE</span>
+                <strong>{{ memberSinceShort }}</strong>
+              </div>
+              <div class="field-col">
+                <span>STATUT</span>
+                <strong [class.off]="profile.disabled">{{ profile.disabled ? 'Off' : 'Actif' }}</strong>
+              </div>
+            </div>
+
+            <div class="barcode"></div>
+            <div class="ticket-foot">
+              <span>ADMIT ONE</span>
+              <span>MOVIEAPP</span>
+            </div>
+
+          } @else {
+
+            <!-- Mode édition -->
+            <form [formGroup]="form" (ngSubmit)="save()">
+              <ion-input class="input" placeholder="Nom" aria-label="Nom" formControlName="nom">
+                <ion-icon slot="start" name="person-outline"></ion-icon>
+              </ion-input>
+              @if (showError('nom')) { <span class="error">2 caractères minimum</span> }
+
+              <ion-input class="input" placeholder="Prénom" aria-label="Prénom" formControlName="prenom">
+                <ion-icon slot="start" name="person-outline"></ion-icon>
+              </ion-input>
+              @if (showError('prenom')) { <span class="error">2 caractères minimum</span> }
+
+              <ion-input class="input" type="number" placeholder="Âge" aria-label="Âge" formControlName="age">
+                <ion-icon slot="start" name="calendar-outline"></ion-icon>
+              </ion-input>
+              @if (showError('age')) { <span class="error">Entre 12 et 120 ans</span> }
+
+              <div class="actions">
+                <ion-button class="secondary" type="button" (click)="cancelEdit()" [disabled]="saving">Annuler</ion-button>
+                <ion-button class="primary" type="submit" [disabled]="!hasChanges || form.invalid || saving">
+                  <ion-icon slot="start" name="save-outline"></ion-icon>
+                  {{ saving ? '…' : 'Enregistrer' }}
+                </ion-button>
+              </div>
+            </form>
+          }
+        </div>
+      </div>
+
+      @if (!editing) {
+        <ion-button class="primary edit-btn" (click)="startEdit()">
+          <ion-icon slot="start" name="create-outline"></ion-icon>
+          Modifier mon profil
+        </ion-button>
+      }
+
+    } @else {
+      <p class="empty">Profil introuvable.</p>
+    }
+
+  </div>
+</ion-content>

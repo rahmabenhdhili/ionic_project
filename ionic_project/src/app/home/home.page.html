@@ -2,6 +2,9 @@
   <ion-toolbar>
     <ion-title>MovieApp</ion-title>
     <ion-buttons slot="end">
+      <ion-button class="profile" routerLink="/profile" aria-label="Mon profil">
+        <ion-icon slot="icon-only" name="person-circle-outline"></ion-icon>
+      </ion-button>
       <ion-button class="logout" (click)="confirmLogout()">
         <ion-icon slot="start" name="log-out-outline"></ion-icon>
         Déconnexion
