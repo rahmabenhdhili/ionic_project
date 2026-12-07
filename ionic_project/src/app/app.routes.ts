@@ -17,22 +17,22 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/register/register.page').then((m) => m.RegisterPage),
     canActivate: [guestGuard],
   },
-
-
   {
-    path: 'movies',
+    // Page d'accueil = catalogue des films
+    path: 'home',
     loadComponent: () => import('./pages/movies/movies.page').then((m) => m.MoviesPage),
-    canActivate: [authGuard],    // catalogue réservé aux utilisateurs connectés
+    canActivate: [authGuard],    // pas connecté → /login
+  },
+  {
+    // Ancienne adresse du catalogue → redirige vers l'accueil
+    path: 'movies',
+    redirectTo: 'home',
+    pathMatch: 'full',
   },
   {
     path: 'movies/:id',
     loadComponent: () =>
       import('./pages/movie-details/movie-details.page').then((m) => m.MovieDetailsPage),
-    canActivate: [authGuard],
-  },
-  {
-    path: 'home',
-    loadComponent: () => import('./home/home.page').then((m) => m.HomePage),
     canActivate: [authGuard],
   },
   {

@@ -13,9 +13,17 @@
         <ion-icon name="film-outline"></ion-icon>
         <span>Movie<span class="accent">App</span></span>
       </div>
-      <ion-button class="icon-btn" fill="clear" routerLink="/home" aria-label="Accueil">
-        <ion-icon slot="icon-only" name="home-outline"></ion-icon>
-      </ion-button>
+      <div class="actions">
+        <!-- Profil -->
+        <ion-button class="icon-btn" fill="clear" routerLink="/profile" aria-label="Mon profil">
+          <ion-icon slot="icon-only" name="person-circle-outline"></ion-icon>
+        </ion-button>
+        <!-- Déconnexion -->
+        <ion-button class="logout" fill="clear" (click)="confirmLogout()" aria-label="Déconnexion">
+          <ion-icon slot="start" name="log-out-outline"></ion-icon>
+          <span class="label">Déconnexion</span>
+        </ion-button>
+      </div>
     </header>
 
     <h1>Trouvez votre <span class="accent">prochain film</span></h1>

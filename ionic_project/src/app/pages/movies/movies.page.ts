@@ -1,18 +1,20 @@
 import { Component, OnInit, computed, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import {
   IonContent, IonSearchbar, IonIcon, IonButton,
   IonInfiniteScroll, IonInfiniteScrollContent,
   IonRefresher, IonRefresherContent,
-  InfiniteScrollCustomEvent, RefresherCustomEvent
+  InfiniteScrollCustomEvent, RefresherCustomEvent,
+  AlertController
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import {
-  homeOutline, star, playCircle, searchOutline, sadOutline, refreshOutline, filmOutline
+  logOutOutline, personCircleOutline, star, playCircle, searchOutline, sadOutline, refreshOutline, filmOutline
 } from 'ionicons/icons';
 import { Observable } from 'rxjs';
 
 import { Tmdb } from '../../services/tmdb';
+import { Auth } from '../../services/auth';
 import { Genre, Movie, MoviePage } from '../../models/movie.model';
 
 @Component({
@@ -72,8 +74,13 @@ export class MoviesPage implements OnInit {
   );
 
   // Injection des dépendances via le constructeur (méthode du cours)
-  constructor(public tmdb: Tmdb) {
-    addIcons({ homeOutline, star, playCircle, searchOutline, sadOutline, refreshOutline, filmOutline });
+  constructor(
+    public tmdb: Tmdb,
+    private authService: Auth,
+    private router: Router,
+    private alertCtrl: AlertController
+  ) {
+    addIcons({ logOutOutline, personCircleOutline, star, playCircle, searchOutline, sadOutline, refreshOutline, filmOutline });
   }
 
   ngOnInit() {
@@ -157,6 +164,28 @@ export class MoviesPage implements OnInit {
     this.selectedGenre.set(this.selectedGenre()?.id === genre?.id ? null : genre);
     // Pendant une recherche, le filtre se fait sur place, pas besoin de recharger
     if (!this.query()) this.loadMovies();
+  }
+
+  // ---------- Déconnexion (reprise de l'ancienne page Home) ----------
+
+  // Demande une confirmation avant de se déconnecter
+  async confirmLogout() {
+    const alert = await this.alertCtrl.create({
+      cssClass: 'logout-alert',                  // style personnalisé (global.scss)
+      header: 'Déconnexion',
+      message: 'Voulez-vous vraiment vous déconnecter ?',
+      buttons: [
+        { text: 'Annuler', role: 'cancel', cssClass: 'btn-cancel' },
+        { text: 'Se déconnecter', role: 'confirm', cssClass: 'btn-logout', handler: () => this.logout() }
+      ]
+    });
+    await alert.present();
+  }
+
+  // Déconnexion puis retour à la page Login
+  private async logout() {
+    await this.authService.logout();
+    this.router.navigateByUrl('/login', { replaceUrl: true });
   }
 
   // ---------- Aides pour l'affichage ----------
