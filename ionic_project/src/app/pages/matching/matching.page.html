@@ -1,5 +1,5 @@
 <ion-content [fullscreen]="true">
-  <div class="matching">
+  <div class="page">
 
     <!-- ===== En-tête ===== -->
     <header class="head">
@@ -9,7 +9,7 @@
       <div class="head-text">
         <p class="label">MATCHING</p>
         <span class="gold-line"></span>
-        <h1>Mes matchs</h1>
+        <h1>Mes <span class="accent">matchs</span></h1>
       </div>
       <ion-button fill="clear" class="refresh" (click)="load()" aria-label="Actualiser">
         <ion-icon slot="icon-only" name="refresh-outline"></ion-icon>
@@ -22,7 +22,8 @@
     } @else if (myCount === 0) {
       <!-- Pas encore de favoris : impossible de comparer -->
       <div class="empty">
-        <ion-icon name="heart-outline"></ion-icon>
+        <div class="empty-icon"><ion-icon name="heart-outline"></ion-icon></div>
+        <h2>Pas encore de favoris</h2>
         <p>Ajoutez des films à vos favoris pour trouver des personnes qui ont les mêmes goûts que vous.</p>
         <ion-button class="primary" routerLink="/home">Parcourir les films</ion-button>
       </div>
@@ -37,76 +38,104 @@
       <!-- ===== Filtre ===== -->
       <div class="chips">
         <button type="button" [class.on]="!showAll" (click)="setShowAll(false)">
-          Plus de {{ threshold }} % ({{ matches.length }})
+          Plus de {{ threshold }} % <span class="n">{{ matches.length }}</span>
         </button>
         <button type="button" [class.on]="showAll" (click)="setShowAll(true)">
-          Tous ({{ results.length }})
+          Tous <span class="n">{{ results.length }}</span>
         </button>
       </div>
 
-      <!-- ===== Liste des matchs ===== -->
-      @for (r of visible; track r.user.uid) {
-        <div class="card" [class.is-match]="r.score > threshold">
+      <!-- ===== Liste des membres ===== -->
+      <div class="grid">
+        @for (r of visible; track r.user.uid; let i = $index) {
+          <article class="card" [class.is-match]="isMatch(r)" [style.animation-delay.ms]="i * 60">
 
-          <div class="top">
-            <div class="avatar">
-              @if (r.user.photoURL) {
-                <img [src]="r.user.photoURL" alt="" />
-              } @else {
-                <ion-icon name="person"></ion-icon>
-              }
+            <!-- Identité + score -->
+            <div class="top">
+              <div class="avatar">
+                @if (r.user.photoURL) { <img [src]="r.user.photoURL" alt="" /> } @else { <ion-icon name="person"></ion-icon> }
+              </div>
+              <div class="who">
+                <div class="name">{{ r.user.prenom }} {{ r.user.nom }}</div>
+                <div class="sub">{{ r.user.age }} ans</div>
+                @if (isMatch(r)) { <span class="badge"><ion-icon name="sparkles"></ion-icon> MATCH</span> }
+              </div>
+              <div class="ring" [class.mid]="r.score <= threshold && r.score >= 50" [class.low]="r.score < 50" [style.--value]="r.score">
+                <span>{{ r.score }}<small>%</small></span>
+              </div>
             </div>
 
-            <div class="who">
-              <div class="name">{{ r.user.prenom }} {{ r.user.nom }}</div>
-              <div class="sub">{{ r.user.age }} ans</div>
+            <!-- 4 critères -->
+            <div class="criteria">
+              <div class="crit">
+                <ion-icon name="film-outline"></ion-icon>
+                <b>{{ r.details.films }}%</b>
+                <span>Films</span>
+                <i class="bar"><i [style.width.%]="r.details.films"></i></i>
+              </div>
+              <div class="crit">
+                <ion-icon name="pricetag-outline"></ion-icon>
+                <b>{{ r.details.genres }}%</b>
+                <span>Genres</span>
+                <i class="bar"><i [style.width.%]="r.details.genres"></i></i>
+              </div>
+              <div class="crit">
+                <ion-icon name="star-outline"></ion-icon>
+                <b>{{ r.details.actors }}%</b>
+                <span>Acteurs</span>
+                <i class="bar"><i [style.width.%]="r.details.actors"></i></i>
+              </div>
+              <div class="crit">
+                <ion-icon name="calendar-outline"></ion-icon>
+                <b>{{ r.details.years }}%</b>
+                <span>Années</span>
+                <i class="bar"><i [style.width.%]="r.details.years"></i></i>
+              </div>
             </div>
 
-            <!-- Anneau du score -->
-            <div class="ring" [style.--value]="r.score" [style.--ring]="scoreColor(r.score)">
-              <span>{{ r.score }}<small>%</small></span>
-            </div>
+            <!-- Films en commun : petites affiches -->
+            @if (r.commonMovies.length) {
+              <p class="section">Films en commun</p>
+              <div class="posters">
+                @for (m of r.commonMovies.slice(0, 5); track m.id) {
+                  <a class="mini" [routerLink]="['/movies', m.id]" [title]="m.title">
+                    @if (m.poster_path) {
+                      <img [src]="tmdb.imageUrl(m.poster_path, 'w185')" [alt]="m.title" loading="lazy" />
+                    } @else {
+                      <ion-icon name="film-outline"></ion-icon>
+                    }
+                  </a>
+                }
+                @if (r.commonMovies.length > 5) {
+                  <span class="more">+{{ r.commonMovies.length - 5 }}</span>
+                }
+              </div>
+            }
+
+            <!-- Genres et acteurs en commun -->
+            @if (r.commonGenres.length) {
+              <div class="tags">
+                @for (g of r.commonGenres.slice(0, 5); track $index) { <span class="tag">{{ g }}</span> }
+              </div>
+            }
+            @if (r.commonActors.length) {
+              <p class="actors"><ion-icon name="star-outline"></ion-icon> {{ r.commonActors.slice(0, 3).join(' · ') }}</p>
+            }
+          </article>
+        } @empty {
+          <div class="empty wide">
+            <div class="empty-icon"><ion-icon name="people-outline"></ion-icon></div>
+            @if (showAll) {
+              <h2>Personne à comparer</h2>
+              <p>Aucun autre membre n'a encore de favoris.</p>
+            } @else {
+              <h2>Aucun match au-dessus de {{ threshold }} %</h2>
+              <p>Ajoutez d'autres favoris, ou regardez tous les scores.</p>
+              <ion-button class="primary" (click)="setShowAll(true)">Voir tous les scores</ion-button>
+            }
           </div>
-
-          <!-- Détail des 4 critères -->
-          <div class="bars">
-            <div class="bar"><span>Films</span><div class="track"><i [style.width.%]="r.details.films"></i></div><b>{{ r.details.films }}%</b></div>
-            <div class="bar"><span>Genres</span><div class="track"><i [style.width.%]="r.details.genres"></i></div><b>{{ r.details.genres }}%</b></div>
-            <div class="bar"><span>Acteurs</span><div class="track"><i [style.width.%]="r.details.actors"></i></div><b>{{ r.details.actors }}%</b></div>
-            <div class="bar"><span>Années</span><div class="track"><i [style.width.%]="r.details.years"></i></div><b>{{ r.details.years }}%</b></div>
-          </div>
-
-          <!-- Ce que vous avez en commun -->
-          @if (r.commonMovies.length) {
-            <div class="common">
-              <ion-icon name="film-outline"></ion-icon>
-              @for (t of r.commonMovies.slice(0, 4); track $index) { <span class="tag">{{ t }}</span> }
-            </div>
-          }
-          @if (r.commonGenres.length) {
-            <div class="common">
-              <ion-icon name="pricetag-outline"></ion-icon>
-              @for (g of r.commonGenres.slice(0, 5); track $index) { <span class="tag">{{ g }}</span> }
-            </div>
-          }
-          @if (r.commonActors.length) {
-            <div class="common">
-              <ion-icon name="star-outline"></ion-icon>
-              @for (a of r.commonActors.slice(0, 4); track $index) { <span class="tag">{{ a }}</span> }
-            </div>
-          }
-        </div>
-      } @empty {
-        <div class="empty">
-          <ion-icon name="sad-outline"></ion-icon>
-          @if (showAll) {
-            <p>Aucun autre membre n'a encore de favoris.</p>
-          } @else {
-            <p>Personne ne dépasse {{ threshold }} % pour le moment.<br />Ajoutez d'autres favoris, ou regardez tous les scores.</p>
-            <ion-button class="primary" (click)="setShowAll(true)">Voir tous les scores</ion-button>
-          }
-        </div>
-      }
+        }
+      </div>
     }
 
   </div>
