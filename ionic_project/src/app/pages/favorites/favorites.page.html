@@ -1,43 +1,75 @@
 <ion-content [fullscreen]="true">
   <div class="page">
 
+    <!-- ===== En-tête ===== -->
     <header class="head">
       <ion-buttons>
         <ion-back-button defaultHref="/home" text=""></ion-back-button>
       </ion-buttons>
-      <div>
+      <div class="head-text">
         <p class="label">MA PLAYLIST</p>
+        <span class="gold-line"></span>
         <h1>Mes films <span class="accent">favoris</span></h1>
       </div>
+      <span class="head-space"></span>
     </header>
 
     @if (loading()) {
       <div class="center"><ion-spinner name="crescent"></ion-spinner></div>
-    } @else if (tabFavorites().length === 0) {
-      <div class="empty">
-        <ion-icon name="heart"></ion-icon>
-        <p>Votre playlist est vide.<br />Ouvrez un film et appuyez sur « Ajouter à mes favoris ».</p>
-        <ion-button routerLink="/home">Découvrir des films</ion-button>
-      </div>
-    } @else {
-      <p class="count">{{ tabFavorites().length }} film{{ tabFavorites().length > 1 ? 's' : '' }}</p>
 
-      <div class="list">
-        @for (movie of tabFavorites(); track movie.id) {
-          <a class="row" [routerLink]="['/movies', movie.id]">
-            @if (movie.poster_path) {
-              <img [src]="tmdb.imageUrl(movie.poster_path, 'w185')" [alt]="movie.title" />
-            } @else {
-              <div class="no-poster"><ion-icon name="film-outline"></ion-icon></div>
-            }
-            <div class="info">
-              <h4>{{ movie.title }}</h4>
-              <p>{{ year(movie) }} · <ion-icon name="star"></ion-icon> {{ movie.vote_average.toFixed(1) }}</p>
-              <p class="genres">{{ movie.genres.slice(0, 3).map(g => g.name).join(' · ') }}</p>
+    } @else if (tabFavorites().length === 0) {
+      <!-- Playlist vide -->
+      <div class="empty">
+        <div class="empty-icon"><ion-icon name="heart-outline"></ion-icon></div>
+        <h2>Votre playlist est vide</h2>
+        <p>Ouvrez un film et appuyez sur « Ajouter à mes favoris ».</p>
+        <ion-button class="primary" routerLink="/home">Découvrir des films</ion-button>
+      </div>
+
+    } @else {
+
+      <!-- ===== Statistiques ===== -->
+      <div class="stats">
+        <div class="stat">
+          <ion-icon name="film-outline"></ion-icon>
+          <strong>{{ tabFavorites().length }}</strong>
+          <span>FILM{{ tabFavorites().length > 1 ? 'S' : '' }}</span>
+        </div>
+        <div class="stat">
+          <ion-icon name="star"></ion-icon>
+          <strong>{{ avgRating().toFixed(1) }}</strong>
+          <span>NOTE MOYENNE</span>
+        </div>
+        <div class="stat">
+          <ion-icon name="pricetag-outline"></ion-icon>
+          <strong class="small">{{ topGenre() || '—' }}</strong>
+          <span>GENRE PRÉFÉRÉ</span>
+        </div>
+      </div>
+
+      <!-- ===== Grille d'affiches ===== -->
+      <div class="grid">
+        @for (movie of tabFavorites(); track movie.id; let i = $index) {
+          <a class="card" [routerLink]="['/movies', movie.id]" [style.animation-delay.ms]="i * 40">
+            <div class="poster">
+              @if (movie.poster_path) {
+                <img [src]="tmdb.imageUrl(movie.poster_path, 'w342')" [alt]="movie.title" loading="lazy" />
+              } @else {
+                <div class="no-poster"><ion-icon name="film-outline"></ion-icon></div>
+              }
+
+              <!-- Retirer des favoris -->
+              <ion-button fill="clear" class="unfav" (click)="remove(movie, $event)" aria-label="Retirer des favoris">
+                <ion-icon slot="icon-only" name="heart"></ion-icon>
+              </ion-button>
+
+              <!-- Infos sur l'affiche -->
+              <div class="overlay">
+                <span class="rating"><ion-icon name="star"></ion-icon> {{ movie.vote_average.toFixed(1) }}</span>
+                <h4>{{ movie.title }}</h4>
+                <p>{{ year(movie) }}@if (genres(movie)) { · {{ genres(movie) }} }</p>
+              </div>
             </div>
-            <ion-button fill="clear" class="del" (click)="remove(movie, $event)" aria-label="Retirer">
-              <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
-            </ion-button>
           </a>
         }
       </div>
