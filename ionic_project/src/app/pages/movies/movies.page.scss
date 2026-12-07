@@ -73,6 +73,50 @@ ion-content {
   border: 1px solid $border;
 }
 
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.icon-btn ion-icon {
+  font-size: 24px;
+  color: $accent-light;
+}
+
+/* Bouton de déconnexion (pilule en verre) */
+ion-button.logout {
+  --color: #{$accent-light};
+  --border-radius: 999px;
+  --padding-start: 14px;
+  --padding-end: 16px;
+  height: 42px;
+  margin: 0;
+  border-radius: 999px;
+  background: $glass;
+  border: 1px solid $border;
+  font-size: 14px;
+  font-weight: 600;
+  text-transform: none;
+
+  ion-icon {
+    margin-right: 6px;
+    font-size: 18px;
+  }
+}
+
+/* Petit téléphone : on garde seulement l'icône */
+@media (max-width: 360px) {
+  ion-button.logout {
+    --padding-start: 0;
+    --padding-end: 0;
+    width: 42px;
+
+    .label { display: none; }
+    ion-icon { margin: 0; }
+  }
+}
+
 h1 {
   margin: 0 0 6px;
   font-size: clamp(26px, 7vw, 38px);
