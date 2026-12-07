@@ -17,6 +17,19 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/register/register.page').then((m) => m.RegisterPage),
     canActivate: [guestGuard],   // déjà connecté → /home
   },
+
+
+  {
+    path: 'movies',
+    loadComponent: () => import('./pages/movies/movies.page').then((m) => m.MoviesPage),
+    canActivate: [authGuard],    // catalogue réservé aux utilisateurs connectés
+  },
+  {
+    path: 'movies/:id',
+    loadComponent: () =>
+      import('./pages/movie-details/movie-details.page').then((m) => m.MovieDetailsPage),
+    canActivate: [authGuard],
+  },
   {
     path: 'home',
     loadComponent: () => import('./home/home.page').then((m) => m.HomePage),

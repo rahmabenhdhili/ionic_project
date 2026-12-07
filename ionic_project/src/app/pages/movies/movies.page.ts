@@ -1,0 +1,188 @@
+import { Component, OnInit, computed, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import {
+  IonContent, IonSearchbar, IonIcon, IonButton,
+  IonInfiniteScroll, IonInfiniteScrollContent,
+  IonRefresher, IonRefresherContent,
+  InfiniteScrollCustomEvent, RefresherCustomEvent
+} from '@ionic/angular';
+import { addIcons } from 'ionicons';
+import {
+  homeOutline, star, playCircle, searchOutline, sadOutline, refreshOutline, filmOutline
+} from 'ionicons/icons';
+import { Observable } from 'rxjs';
+
+import { Tmdb } from '../../services/tmdb';
+import { Genre, Movie, MoviePage } from '../../models/movie.model';
+
+@Component({
+  selector: 'app-movies',
+  templateUrl: './movies.page.html',
+  styleUrls: ['./movies.page.scss'],
+  imports: [
+    RouterLink,
+    IonContent, IonSearchbar, IonIcon, IonButton,
+    IonInfiniteScroll, IonInfiniteScrollContent,
+    IonRefresher, IonRefresherContent
+  ]
+})
+export class MoviesPage implements OnInit {
+
+  // ---------- État de la page (signaux : l'écran se met à jour tout seul) ----------
+  tabMovies     = signal<Movie[]>([]);
+  tabGenres     = signal<Genre[]>([]);
+  query         = signal('');                  // texte de la recherche
+  selectedGenre = signal<Genre | null>(null);  // genre choisi (null = tous)
+  loading       = signal(true);
+  error         = signal('');
+
+  private page = 1;
+  private totalPages = 1;
+
+  // Cartes grises affichées pendant le chargement
+  skeletons = Array.from({ length: 8 });
+
+  // ---------- Valeurs calculées ----------
+
+  // La recherche TMDB ne filtre pas par genre : on filtre nous-mêmes les résultats
+  visibleMovies = computed(() => {
+    const genre = this.selectedGenre();
+    const movies = this.tabMovies();
+    return this.query() && genre
+      ? movies.filter(movie => movie.genre_ids.includes(genre.id))
+      : movies;
+  });
+
+  // Film mis en avant en haut de la page (seulement sur la liste "Populaires")
+  featured = computed(() =>
+    this.query() || this.selectedGenre()
+      ? null
+      : this.tabMovies().find(movie => movie.backdrop_path) ?? null
+  );
+
+  // Titre de la section affichée sous les filtres
+  sectionTitle = computed(() => {
+    if (this.query()) return `Résultats pour « ${this.query()} »`;
+    return this.selectedGenre()?.name ?? 'Populaires en ce moment';
+  });
+
+  // Accès rapide au nom d'un genre à partir de son id
+  private genreNames = computed(() =>
+    new Map(this.tabGenres().map(genre => [genre.id, genre.name]))
+  );
+
+  // Injection des dépendances via le constructeur (méthode du cours)
+  constructor(public tmdb: Tmdb) {
+    addIcons({ homeOutline, star, playCircle, searchOutline, sadOutline, refreshOutline, filmOutline });
+  }
+
+  ngOnInit() {
+    this.tmdb.getGenres().subscribe({
+      next: (genres) => this.tabGenres.set(genres)
+    });
+    this.loadMovies();
+  }
+
+  // ---------- Chargement des films ----------
+
+  // Choisit la bonne requête selon la recherche / le genre sélectionné
+  private request(page: number): Observable<MoviePage> {
+    const query = this.query();
+    const genre = this.selectedGenre();
+
+    if (query) return this.tmdb.searchMovies(query, page);
+    if (genre) return this.tmdb.getMoviesByGenre(genre.id, page);
+    return this.tmdb.getPopular(page);
+  }
+
+  // Recharge la liste depuis la première page
+  loadMovies(onDone?: () => void) {
+    this.page = 1;
+    this.loading.set(true);
+    this.error.set('');
+
+    this.request(1).subscribe({
+      next: (response) => {
+        this.tabMovies.set(response.results);
+        this.totalPages = response.total_pages;
+        this.loading.set(false);
+        onDone?.();
+      },
+      error: (err) => {
+        console.error('Erreur de chargement des films :', err);
+        this.error.set(err?.status === 401
+          ? 'Le token TMDB est manquant ou invalide (voir environment.ts).'
+          : 'Impossible de charger les films. Vérifiez votre connexion.');
+        this.loading.set(false);
+        onDone?.();
+      }
+    });
+  }
+
+  // Défilement infini : ajoute la page suivante à la fin de la liste
+  loadMore(event: InfiniteScrollCustomEvent) {
+    if (this.page >= this.totalPages) {
+      event.target.complete();
+      return;
+    }
+
+    this.page++;
+    this.request(this.page).subscribe({
+      next: (response) => {
+        // On évite les doublons (TMDB en renvoie parfois d'une page à l'autre)
+        const ids = new Set(this.tabMovies().map(movie => movie.id));
+        const news = response.results.filter(movie => !ids.has(movie.id));
+        this.tabMovies.update(movies => [...movies, ...news]);
+        event.target.complete();
+      },
+      error: () => event.target.complete()
+    });
+  }
+
+  // Tirer vers le bas pour actualiser
+  refresh(event: RefresherCustomEvent) {
+    this.loadMovies(() => event.target.complete());
+  }
+
+  // ---------- Actions de l'utilisateur ----------
+
+  // Recherche (le debounce du searchbar évite une requête à chaque lettre)
+  onSearch(value: string | null | undefined) {
+    this.query.set((value ?? '').trim());
+    this.loadMovies();
+  }
+
+  // Clic sur un genre (un 2e clic sur le même genre l'enlève)
+  selectGenre(genre: Genre | null) {
+    this.selectedGenre.set(this.selectedGenre()?.id === genre?.id ? null : genre);
+    // Pendant une recherche, le filtre se fait sur place, pas besoin de recharger
+    if (!this.query()) this.loadMovies();
+  }
+
+  // ---------- Aides pour l'affichage ----------
+
+  year(movie: Movie): string {
+    return movie.release_date ? movie.release_date.slice(0, 4) : '—';
+  }
+
+  firstGenres(movie: Movie, count: number = 1): string {
+    return movie.genre_ids
+      .slice(0, count)
+      .map(id => this.genreNames().get(id))
+      .filter(Boolean)
+      .join(' · ');
+  }
+
+  // Note sur 10 → pourcentage (pour l'anneau de couleur)
+  percent(movie: Movie): number {
+    return Math.round(movie.vote_average * 10);
+  }
+
+  // Couleur de l'anneau selon la note
+  ratingColor(movie: Movie): string {
+    const value = this.percent(movie);
+    if (value >= 70) return '#34d399';
+    if (value >= 50) return '#fbbf24';
+    return '#f87171';
+  }
+}

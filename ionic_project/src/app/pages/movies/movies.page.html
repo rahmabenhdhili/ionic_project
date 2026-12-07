@@ -1,0 +1,127 @@
+<ion-content [fullscreen]="true">
+
+  <!-- Tirer vers le bas pour actualiser -->
+  <ion-refresher slot="fixed" (ionRefresh)="refresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <div class="page">
+
+    <!-- ===================== EN-TÊTE ===================== -->
+    <header class="topbar">
+      <div class="brand">
+        <ion-icon name="film-outline"></ion-icon>
+        <span>Movie<span class="accent">App</span></span>
+      </div>
+      <ion-button class="icon-btn" fill="clear" routerLink="/home" aria-label="Accueil">
+        <ion-icon slot="icon-only" name="home-outline"></ion-icon>
+      </ion-button>
+    </header>
+
+    <h1>Trouvez votre <span class="accent">prochain film</span></h1>
+    <p class="subtitle">Des milliers de films, une seule envie : appuyer sur play.</p>
+
+    <!-- ===================== RECHERCHE ===================== -->
+    <ion-searchbar
+      class="search"
+      placeholder="Rechercher un film…"
+      [debounce]="400"
+      (ionInput)="onSearch($event.detail.value)"
+      (ionClear)="onSearch('')">
+    </ion-searchbar>
+
+    <!-- ===================== GENRES ===================== -->
+    <div class="genres">
+      <button class="chip" [class.active]="!selectedGenre()" (click)="selectGenre(null)">Tous</button>
+      @for (genre of tabGenres(); track genre.id) {
+        <button class="chip" [class.active]="selectedGenre()?.id === genre.id" (click)="selectGenre(genre)">
+          {{ genre.name }}
+        </button>
+      }
+    </div>
+
+    <!-- ===================== FILM À L'AFFICHE ===================== -->
+    @if (featured(); as movie) {
+      <a class="hero" [routerLink]="['/movies', movie.id]">
+        <img class="hero-bg" [src]="tmdb.imageUrl(movie.backdrop_path, 'w780')" [alt]="movie.title" />
+        <div class="hero-info">
+          <span class="badge">🔥 À l'affiche</span>
+          <h2>{{ movie.title }}</h2>
+          <p class="hero-meta">
+            <ion-icon name="star"></ion-icon> {{ movie.vote_average.toFixed(1) }}
+            <span class="dot"></span> {{ year(movie) }}
+            @if (firstGenres(movie, 2)) { <span class="dot"></span> {{ firstGenres(movie, 2) }} }
+          </p>
+          <span class="hero-cta"><ion-icon name="play-circle"></ion-icon> Voir les détails</span>
+        </div>
+      </a>
+    }
+
+    <!-- ===================== LISTE DES FILMS ===================== -->
+    <div class="section-head">
+      <h3>{{ sectionTitle() }}</h3>
+      @if (!loading() && !error()) {
+        <span class="count">{{ visibleMovies().length }} film{{ visibleMovies().length > 1 ? 's' : '' }}</span>
+      }
+    </div>
+
+    @if (loading()) {
+      <!-- Chargement : cartes squelettes -->
+      <div class="grid">
+        @for (s of skeletons; track $index) {
+          <div class="movie skeleton">
+            <div class="poster shimmer"></div>
+            <div class="line shimmer"></div>
+            <div class="line short shimmer"></div>
+          </div>
+        }
+      </div>
+    } @else if (error()) {
+      <!-- Erreur -->
+      <div class="empty">
+        <ion-icon name="sad-outline"></ion-icon>
+        <p>{{ error() }}</p>
+        <ion-button class="retry" (click)="loadMovies()">
+          <ion-icon slot="start" name="refresh-outline"></ion-icon> Réessayer
+        </ion-button>
+      </div>
+    } @else if (visibleMovies().length === 0) {
+      <!-- Aucun résultat -->
+      <div class="empty">
+        <ion-icon name="search-outline"></ion-icon>
+        <p>Aucun film trouvé.<br />Essayez un autre titre ou un autre genre.</p>
+      </div>
+    } @else {
+      <div class="grid">
+        @for (movie of visibleMovies(); track movie.id; let i = $index) {
+          <a class="movie" [routerLink]="['/movies', movie.id]" [style.animation-delay.ms]="(i % 20) * 40">
+            <div class="poster">
+              @if (movie.poster_path) {
+                <img [src]="tmdb.imageUrl(movie.poster_path)" [alt]="movie.title" loading="lazy" />
+              } @else {
+                <div class="no-poster"><ion-icon name="film-outline"></ion-icon></div>
+              }
+
+              <!-- Anneau de la note -->
+              <div class="rating"
+                   [style.--value]="percent(movie)"
+                   [style.--ring]="ratingColor(movie)">
+                <span>{{ percent(movie) }}<small>%</small></span>
+              </div>
+            </div>
+
+            <h4>{{ movie.title }}</h4>
+            <p>{{ year(movie) }}@if (firstGenres(movie)) { · {{ firstGenres(movie) }} }</p>
+          </a>
+        }
+      </div>
+    }
+
+  </div>
+
+  <!-- Défilement infini : charge la page suivante -->
+  <ion-infinite-scroll (ionInfinite)="loadMore($event)" [disabled]="loading() || !!error()">
+    <ion-infinite-scroll-content loadingSpinner="crescent"></ion-infinite-scroll-content>
+  </ion-infinite-scroll>
+
+</ion-content>
