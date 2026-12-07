@@ -14,6 +14,12 @@
         <span>Movie<span class="accent">App</span></span>
       </div>
       <div class="actions">
+        <!-- Administration (visible seulement par l'admin) -->
+        @if (isAdmin()) {
+          <ion-button class="icon-btn" fill="clear" routerLink="/admin-users" aria-label="Administration">
+            <ion-icon slot="icon-only" name="shield-checkmark-outline"></ion-icon>
+          </ion-button>
+        }
         <!-- Profil -->
         <ion-button class="icon-btn" fill="clear" routerLink="/profile" aria-label="Mon profil">
           <ion-icon slot="icon-only" name="person-circle-outline"></ion-icon>

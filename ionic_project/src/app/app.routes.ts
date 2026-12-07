@@ -1,5 +1,6 @@
 import type { Routes } from '@angular/router';
 import { authGuard, guestGuard } from './guards/auth.guard';
+import { adminGuard } from './guards/admin.guard';
 
 export const routes: Routes = [
   {
@@ -39,5 +40,10 @@ export const routes: Routes = [
     path: 'profile',
     loadComponent: () => import('./pages/profile/profile.page').then((m) => m.ProfilePage),
     canActivate: [authGuard],    // réservé aux utilisateurs connectés
+  },
+  {
+    path: 'admin-users',
+    loadComponent: () => import('./pages/admin-users/admin-users.page').then((m) => m.AdminUsersPage),
+    canActivate: [adminGuard],   // réservé à l'administrateur
   },
 ];

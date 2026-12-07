@@ -1,0 +1,100 @@
+<ion-content [fullscreen]="true">
+  <div class="admin">
+
+    <!-- ===== En-tête ===== -->
+    <header class="head">
+      <ion-buttons>
+        <ion-back-button defaultHref="/home" text=""></ion-back-button>
+      </ion-buttons>
+      <div class="head-text">
+        <p class="label">ADMINISTRATION</p>
+        <span class="gold-line"></span>
+        <h1>Utilisateurs</h1>
+      </div>
+      <ion-button fill="clear" class="refresh" (click)="load()" aria-label="Actualiser">
+        <ion-icon slot="icon-only" name="refresh-outline"></ion-icon>
+      </ion-button>
+    </header>
+
+    <!-- ===== Compteurs ===== -->
+    <div class="counters">
+      <div class="counter">
+        <ion-icon name="people-outline"></ion-icon>
+        <strong>{{ users.length }}</strong>
+        <span>TOTAL</span>
+      </div>
+      <div class="counter">
+        <ion-icon name="checkmark-circle-outline" class="ok"></ion-icon>
+        <strong>{{ activeCount }}</strong>
+        <span>ACTIFS</span>
+      </div>
+      <div class="counter">
+        <ion-icon name="ban-outline" class="ko"></ion-icon>
+        <strong>{{ disabledCount }}</strong>
+        <span>DÉSACTIVÉS</span>
+      </div>
+    </div>
+
+    <!-- ===== Recherche + filtres ===== -->
+    <ion-searchbar
+      class="search"
+      placeholder="Rechercher un nom ou un e-mail"
+      [debounce]="200"
+      (ionInput)="onSearch($event.detail.value)"
+      (ionClear)="onSearch('')">
+    </ion-searchbar>
+
+    <div class="chips">
+      <button type="button" [class.on]="filter === 'all'" (click)="setFilter('all')">Tous</button>
+      <button type="button" [class.on]="filter === 'active'" (click)="setFilter('active')">Actifs</button>
+      <button type="button" [class.on]="filter === 'disabled'" (click)="setFilter('disabled')">Désactivés</button>
+    </div>
+
+    <!-- ===== Liste ===== -->
+    @if (loading) {
+      <div class="center"><ion-spinner name="crescent"></ion-spinner></div>
+    } @else {
+      @for (u of filtered; track u.uid) {
+        <div class="user" [class.is-off]="u.disabled">
+
+          <div class="avatar">
+            @if (u.photoURL) {
+              <img [src]="u.photoURL" alt="" />
+            } @else {
+              <ion-icon name="person"></ion-icon>
+            }
+          </div>
+
+          <div class="info">
+            <div class="name">
+              {{ u.prenom }} {{ u.nom }}
+              @if (u.role === 'admin') {
+                <span class="tag-admin"><ion-icon name="star"></ion-icon>ADMIN</span>
+              }
+            </div>
+            <div class="email">{{ u.email }}</div>
+            <div class="details">
+              <span>{{ u.age }} ans</span>
+              <span class="status" [class.off]="u.disabled">{{ u.disabled ? 'Désactivé' : 'Actif' }}</span>
+            </div>
+          </div>
+
+          <!-- Pas de bouton pour un admin ni pour soi-même -->
+          @if (u.role !== 'admin' && u.uid !== myUid) {
+            <ion-button
+              class="toggle"
+              [class.reactivate]="u.disabled"
+              [disabled]="busyUid === u.uid"
+              (click)="toggle(u)">
+              <ion-icon slot="start" [name]="u.disabled ? 'lock-open-outline' : 'lock-closed-outline'"></ion-icon>
+              {{ busyUid === u.uid ? '…' : (u.disabled ? 'Réactiver' : 'Désactiver') }}
+            </ion-button>
+          }
+        </div>
+      } @empty {
+        <p class="empty">Aucun utilisateur trouvé.</p>
+      }
+    }
+
+  </div>
+</ion-content>
