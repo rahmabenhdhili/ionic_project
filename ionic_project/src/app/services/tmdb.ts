@@ -3,7 +3,8 @@ import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Observable, map, shareReplay } from 'rxjs';
 
 import { environment } from '../../environments/environment';
-import { Genre, MovieDetails, MoviePage } from '../models/movie.model';
+import { Genre, Movie, MovieDetails, MoviePage } from '../models/movie.model';
+import { normalizeTitle } from '../utils/normalize';
 
 // Tailles d'images proposées par TMDB
 export type ImageSize = 'w185' | 'w342' | 'w500' | 'w780' | 'original';
@@ -34,6 +35,21 @@ export class Tmdb {
   // Recherche d'un film par son titre
   searchMovies(query: string, page: number = 1): Observable<MoviePage> {
     return this.get<MoviePage>('/search/movie', { query, page, include_adult: false });
+  }
+  // Détection de doublon : ce film (même titre, même année de sortie) existe-t-il déjà sur TMDB ?
+  // Une seule requête : TMDB filtre déjà par année, on compare ensuite les titres.
+  findByTitleAndYear(title: string, year: number): Observable<Movie | undefined> {
+    const key = normalizeTitle(title);
+    return this.get<MoviePage>('/search/movie', {
+      query: title,
+      primary_release_year: year,
+      include_adult: false
+    }).pipe(
+      map(response => response.results.find(m =>
+        m.release_date?.startsWith(String(year)) &&
+        (normalizeTitle(m.title) === key || normalizeTitle(m.original_title ?? '') === key)
+      ))
+    );
   }
 
   // Films d'un genre donné, du plus populaire au moins populaire
