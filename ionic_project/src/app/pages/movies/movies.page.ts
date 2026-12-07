@@ -10,13 +10,14 @@ import {
 import { addIcons } from 'ionicons';
 import {
   logOutOutline, personCircleOutline, star, playCircle, searchOutline, sadOutline, refreshOutline, filmOutline,
-  shieldCheckmarkOutline, heartOutline
+  shieldCheckmarkOutline, heartOutline, addCircleOutline
 } from 'ionicons/icons';
 import { Observable } from 'rxjs';
 
 import { Tmdb } from '../../services/tmdb';
 import { Auth } from '../../services/auth';
 import { Profile } from '../../services/profile';
+import { CustomMovies } from '../../services/custom-movies';
 import { Genre, Movie, MoviePage } from '../../models/movie.model';
 
 @Component({
@@ -68,7 +69,7 @@ export class MoviesPage implements OnInit {
   // Titre de la section affichée sous les filtres
   sectionTitle = computed(() => {
     if (this.query()) return `Résultats pour « ${this.query()} »`;
-    return this.selectedGenre()?.name ?? 'Populaires en ce moment';
+    return this.selectedGenre()?.name ?? 'Place à la découverte';
   });
 
   // Accès rapide au nom d'un genre à partir de son id
@@ -81,12 +82,13 @@ export class MoviesPage implements OnInit {
     public tmdb: Tmdb,
     private authService: Auth,
     private profileService: Profile,
+    private customService: CustomMovies,
     private router: Router,
     private alertCtrl: AlertController
   ) {
     addIcons({
       logOutOutline, personCircleOutline, star, playCircle, searchOutline, sadOutline, refreshOutline, filmOutline,
-      shieldCheckmarkOutline, heartOutline
+      shieldCheckmarkOutline, heartOutline, addCircleOutline
     });
   }
 
@@ -138,12 +140,16 @@ export class MoviesPage implements OnInit {
     this.error.set('');
 
     this.request(1).subscribe({
-      next: (response) => {
-        this.tabMovies.set(response.results);
-        this.totalPages = response.total_pages;
-        this.loading.set(false);
-        onDone?.();
-      },
+     next: async (response) => {
+  // Les films ajoutés par l'admin passent en premier
+  const custom = await this.customMovies();
+
+  this.tabMovies.set([...custom, ...response.results]);
+
+  this.totalPages = response.total_pages;
+  this.loading.set(false);
+  onDone?.();
+},
       error: (err) => {
         console.error('Erreur de chargement des films :', err);
         this.error.set(err?.status === 401
@@ -155,6 +161,24 @@ export class MoviesPage implements OnInit {
     });
   }
 
+  // Films ajoutés par l'admin
+private async customMovies(): Promise<Movie[]> {
+  if (this.query()) return [];
+
+  try {
+    const genre = this.selectedGenre();
+
+    const all = (await this.customService.getAll())
+      .map(m => this.customService.toMovie(m));
+
+    return genre
+      ? all.filter(m => m.genre_ids.includes(genre.id))
+      : all;
+
+  } catch {
+    return [];
+  }
+}
   // Défilement infini : ajoute la page suivante à la fin de la liste
   loadMore(event: InfiniteScrollCustomEvent) {
     if (this.page >= this.totalPages) {

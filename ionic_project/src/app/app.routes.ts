@@ -52,4 +52,11 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/favorites/favorites.page').then((m) => m.FavoritesPage),
     canActivate: [authGuard],
   },
+  {
+  path: 'admin-movies',
+  loadComponent: () =>
+    import('./pages/admin-movies/admin-movies.page')
+      .then((m) => m.AdminMoviesPage),
+  canActivate: [adminGuard],
+},
 ];

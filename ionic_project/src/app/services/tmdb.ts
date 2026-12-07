@@ -61,9 +61,12 @@ export class Tmdb {
     return this.get<MovieDetails>(`/movie/${id}`, { append_to_response: 'credits' });
   }
 
-  // Construit l'adresse complète d'une image TMDB (ou '' s'il n'y en a pas)
+   // Construit l'adresse complète d'une image TMDB (ou '' s'il n'y en a pas)
   imageUrl(path: string | null, size: ImageSize = 'w342'): string {
-    return path ? `${environment.tmdb.imageUrl}/${size}${path}` : '';
+    if (!path) return '';
+    // Affiche d'un film ajouté par l'admin : c'est déjà une adresse complète
+    if (path.startsWith('http') || path.startsWith('data:')) return path;
+    return `${environment.tmdb.imageUrl}/${size}${path}`;
   }
 
   // Requête GET commune : ajoute le jeton et la langue française
