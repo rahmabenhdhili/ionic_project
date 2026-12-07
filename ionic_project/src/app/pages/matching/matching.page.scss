@@ -1,0 +1,297 @@
+/* =========================================================
+   Palette (même que Login / Register / Profil / Admin)
+   ========================================================= */
+$navy:  #0a1640;
+$cyan:  #4fc3ff;
+$text:  #f5f7ff;
+$muted: #8e9bc7;
+
+ion-content {
+  --background: #040b1f;
+}
+
+.matching {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: calc(env(safe-area-inset-top) + 12px) 16px 40px;
+  color: $text;
+}
+
+/* =========================================================
+   EN-TÊTE
+   ========================================================= */
+.head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+
+  ion-back-button {
+    --color: #fff;
+    --icon-font-size: 24px;
+  }
+}
+
+.head-text {
+  flex: 1;
+  text-align: center;
+}
+
+.label {
+  margin: 0 0 6px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 4px;
+  color: $cyan;
+}
+
+.gold-line {
+  display: block;
+  width: 60px;
+  height: 2px;
+  margin: 0 auto 8px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, #ffc94d, transparent);
+}
+
+h1 {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+.refresh {
+  --color: #4fc3ff;
+}
+
+.intro {
+  margin: 0 0 14px;
+  text-align: center;
+  font-size: 14px;
+  color: $muted;
+
+  strong {
+    color: $text;
+  }
+}
+
+/* =========================================================
+   FILTRE
+   ========================================================= */
+.chips {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 18px;
+
+  button {
+    padding: 8px 16px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: transparent;
+    color: $muted;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+
+    &.on {
+      color: #fff;
+      border-color: transparent;
+      background: linear-gradient(90deg, #3d7bff, #4fc3ff);
+    }
+  }
+}
+
+/* =========================================================
+   CARTE D'UN MATCH
+   ========================================================= */
+.card {
+  padding: 16px;
+  margin-bottom: 12px;
+  border-radius: 20px;
+  background:
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.018) 0 2px, transparent 2px 9px),
+    linear-gradient(180deg, #102056, #0a1640);
+  border: 1px solid rgba(79, 195, 255, 0.16);
+
+  /* Plus de 75 % : bordure verte */
+  &.is-match {
+    border-color: rgba(46, 229, 157, 0.45);
+  }
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.avatar {
+  flex-shrink: 0;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  padding: 2px;
+  box-sizing: border-box;
+  background: linear-gradient(135deg, #3d7bff, #4fc3ff, #ffc94d);
+
+  img,
+  ion-icon {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    border: 2px solid #0a1640;
+    box-sizing: border-box;
+    background: $navy;
+  }
+
+  img {
+    object-fit: cover;
+  }
+
+  ion-icon {
+    padding: 10px;
+    color: $muted;
+  }
+}
+
+.who {
+  flex: 1;
+  min-width: 0;
+}
+
+.name {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.sub {
+  font-size: 13px;
+  color: $muted;
+}
+
+/* Anneau du score (conic-gradient) */
+.ring {
+  --value: 0;
+  --ring: #2ee59d;
+  flex-shrink: 0;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(closest-side, #0a1640 78%, transparent 80%),
+    conic-gradient(var(--ring) calc(var(--value) * 1%), rgba(255, 255, 255, 0.08) 0);
+
+  span {
+    font-size: 18px;
+    font-weight: 800;
+  }
+
+  small {
+    font-size: 11px;
+    color: $muted;
+  }
+}
+
+/* Barres des 4 critères */
+.bars {
+  margin: 14px 0 6px;
+}
+
+.bar {
+  display: grid;
+  grid-template-columns: 64px 1fr 42px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+  font-size: 12px;
+
+  span {
+    color: $muted;
+  }
+
+  b {
+    text-align: right;
+    font-weight: 700;
+  }
+}
+
+.track {
+  height: 6px;
+  border-radius: 3px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.08);
+
+  i {
+    display: block;
+    height: 100%;
+    border-radius: 3px;
+    background: linear-gradient(90deg, #3d7bff, #4fc3ff);
+  }
+}
+
+/* Points communs */
+.common {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+
+  ion-icon {
+    font-size: 16px;
+    color: #ffc94d;
+  }
+}
+
+.tag {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  color: $text;
+  background: rgba(79, 195, 255, 0.1);
+  border: 1px solid rgba(79, 195, 255, 0.2);
+}
+
+/* =========================================================
+   ÉTATS : chargement / vide
+   ========================================================= */
+.center {
+  display: grid;
+  place-items: center;
+  padding: 50px 0;
+
+  ion-spinner {
+    color: $cyan;
+  }
+}
+
+.empty {
+  text-align: center;
+  padding: 40px 10px;
+  color: $muted;
+
+  > ion-icon {
+    font-size: 44px;
+    color: $cyan;
+  }
+
+  p {
+    margin: 12px 0 18px;
+    line-height: 1.5;
+  }
+}
+
+ion-button.primary {
+  --background: linear-gradient(90deg, #3d7bff 0%, #4fc3ff 100%);
+  --color: #ffffff;
+  --border-radius: 999px;
+  --box-shadow: 0 10px 24px rgba(61, 123, 255, 0.35);
+  height: 46px;
+  font-weight: 700;
+  text-transform: none;
+}

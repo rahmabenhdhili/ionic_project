@@ -20,7 +20,11 @@
             <ion-icon slot="icon-only" name="shield-checkmark-outline"></ion-icon>
           </ion-button>
         }
-                <!-- Mes favoris -->
+        <!-- Mes matchs -->
+        <ion-button class="icon-btn" fill="clear" routerLink="/matching" aria-label="Mes matchs">
+          <ion-icon slot="icon-only" name="people-outline"></ion-icon>
+        </ion-button>
+        <!-- Mes favoris -->
         <ion-button class="icon-btn" fill="clear" routerLink="/favorites" aria-label="Mes favoris">
           <ion-icon slot="icon-only" name="heart-outline"></ion-icon>
         </ion-button>
@@ -28,8 +32,9 @@
         <ion-button class="icon-btn" fill="clear" routerLink="/profile" aria-label="Mon profil">
           <ion-icon slot="icon-only" name="person-circle-outline"></ion-icon>
         </ion-button>
+
         <!-- Déconnexion -->
-        <ion-button class="logout" fill="clear" (click)="confirmLogout()" aria-label="Déconnexion">
+        <ion-button class="icon-btn logout" fill="clear" (click)="confirmLogout()" aria-label="Déconnexion">
           <ion-icon slot="start" name="log-out-outline"></ion-icon>
           <span class="label">Déconnexion</span>
         </ion-button>

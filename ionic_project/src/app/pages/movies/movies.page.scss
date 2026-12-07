@@ -60,57 +60,84 @@ ion-content {
   }
 }
 
-.icon-btn {
-  --color: #fff;
-  --border-radius: 50%;
-  --padding-start: 0;
-  --padding-end: 0;
-  width: 42px;
-  height: 42px;
-  margin: 0;
-  border-radius: 50%;
-  background: $glass;
-  border: 1px solid $border;
-}
-
 .actions {
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
-.icon-btn ion-icon {
-  font-size: 24px;
-  color: $accent-light;
+/* ===== Boutons ronds : fond marine + contour dégradé cyan → bleu ===== */
+.icon-btn {
+  --color: #7dd3fc;
+  --border-radius: 50%;
+  --padding-start: 0;
+  --padding-end: 0;
+  --background-hover: transparent;
+  width: 42px;
+  height: 42px;
+  margin: 0;
+  border-radius: 50%;
+  border: 1.5px solid transparent;
+  /* astuce : 1er fond = intérieur marine, 2e fond = le contour en dégradé */
+  background:
+    linear-gradient(#0a1640, #0a1640) padding-box,
+    linear-gradient(135deg, #{$cyan}, #{$accent}) border-box;
+  transition: transform 0.2s, box-shadow 0.2s;
+
+  ion-icon {
+    font-size: 21px;
+    color: #7dd3fc;
+  }
+
+  /* Survol : le bouton monte un peu et s'illumine en bleu */
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 16px rgba(56, 189, 248, 0.45);
+  }
 }
 
-/* Bouton de déconnexion (pilule en verre) */
-ion-button.logout {
-  --color: #{$accent-light};
+/* Déconnexion : même style, mais en pilule avec le texte (PC) */
+.icon-btn.logout {
   --border-radius: 999px;
   --padding-start: 14px;
   --padding-end: 16px;
-  height: 42px;
-  margin: 0;
+  width: auto;
   border-radius: 999px;
-  background: $glass;
-  border: 1px solid $border;
   font-size: 14px;
   font-weight: 600;
+  letter-spacing: 0;
   text-transform: none;
 
   ion-icon {
     margin-right: 6px;
-    font-size: 18px;
+    font-size: 19px;
+  }
+
+  .label {
+    color: #7dd3fc;
   }
 }
 
-/* Petit téléphone : on garde seulement l'icône */
-@media (max-width: 360px) {
-  ion-button.logout {
+/* Téléphone : boutons un peu plus petits */
+@media (max-width: 600px) {
+  .actions {
+    gap: 6px;
+  }
+
+  .icon-btn {
+    width: 38px;
+    height: 38px;
+
+    ion-icon {
+      font-size: 19px;
+    }
+  }
+
+  /* Déconnexion : icône seule, rond comme les autres */
+  .icon-btn.logout {
     --padding-start: 0;
     --padding-end: 0;
-    width: 42px;
+    width: 38px;
 
     .label { display: none; }
     ion-icon { margin: 0; }
