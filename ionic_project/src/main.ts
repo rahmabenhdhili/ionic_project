@@ -1,4 +1,5 @@
 import { bootstrapApplication } from '@angular/platform-browser';
+import { provideHttpClient } from '@angular/common/http';
 
 import {
   RouteReuseStrategy,
@@ -37,6 +38,9 @@ bootstrapApplication(AppComponent, {
       withPreloading(PreloadAllModules),
       withComponentInputBinding()
     ),
+     
+    // HTTP requests (TMDB API)
+    provideHttpClient(),
 
     // Initialisation Firebase
     provideFirebaseApp(() => initializeApp(environment.firebase)),

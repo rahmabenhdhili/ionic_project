@@ -1,0 +1,113 @@
+<ion-content [fullscreen]="true">
+
+  <!-- Bouton retour flottant (verre) -->
+  <ion-buttons class="back">
+    <ion-back-button defaultHref="/movies" text=""></ion-back-button>
+  </ion-buttons>
+
+  @if (loading()) {
+    <!-- ===================== CHARGEMENT ===================== -->
+    <div class="backdrop shimmer"></div>
+    <div class="body">
+      <div class="layout">
+        <div class="poster shimmer"></div>
+        <div class="info">
+          <div class="line big shimmer"></div>
+          <div class="line shimmer"></div>
+          <div class="line short shimmer"></div>
+        </div>
+      </div>
+    </div>
+
+  } @else if (error()) {
+    <!-- ===================== ERREUR ===================== -->
+    <div class="empty">
+      <ion-icon name="sad-outline"></ion-icon>
+      <p>{{ error() }}</p>
+      <ion-button class="retry" (click)="loadMovie()">
+        <ion-icon slot="start" name="refresh-outline"></ion-icon> Réessayer
+      </ion-button>
+    </div>
+
+  } @else if (movie(); as m) {
+    <!-- ===================== IMAGE DE FOND ===================== -->
+    <div class="backdrop">
+      @if (m.backdrop_path) {
+        <img [src]="tmdb.imageUrl(m.backdrop_path, 'original')" alt="" />
+      }
+    </div>
+
+    <div class="body">
+      <div class="layout">
+
+        <!-- Affiche -->
+        <div class="poster">
+          @if (m.poster_path) {
+            <img [src]="tmdb.imageUrl(m.poster_path, 'w500')" [alt]="m.title" />
+          } @else {
+            <div class="no-poster"><ion-icon name="film-outline"></ion-icon></div>
+          }
+        </div>
+
+        <!-- Informations principales -->
+        <div class="info">
+          <h1>{{ m.title }}</h1>
+          @if (m.tagline) { <p class="tagline">« {{ m.tagline }} »</p> }
+
+          <div class="meta">
+            <!-- Anneau de la note -->
+            <div class="rating" [style.--value]="percent()" [style.--ring]="ratingColor()">
+              <span>{{ percent() }}<small>%</small></span>
+            </div>
+            <div class="votes">
+              <strong>Note du public</strong>
+              <span>{{ m.vote_count }} votes</span>
+            </div>
+          </div>
+
+          <div class="facts">
+            @if (year()) { <span><ion-icon name="calendar-outline"></ion-icon> {{ year() }}</span> }
+            @if (duration()) { <span><ion-icon name="time-outline"></ion-icon> {{ duration() }}</span> }
+            @if (directors()) { <span><ion-icon name="person-outline"></ion-icon> {{ directors() }}</span> }
+          </div>
+
+          <!-- Genres -->
+          <div class="genres">
+            @for (genre of m.genres; track genre.id) {
+              <span class="chip">{{ genre.name }}</span>
+            }
+          </div>
+        </div>
+      </div>
+
+      <!-- ===================== SYNOPSIS ===================== -->
+      <section>
+        <h3>Synopsis</h3>
+        <p class="overview">{{ m.overview || "Aucun résumé disponible pour ce film." }}</p>
+      </section>
+
+      <!-- ===================== ACTEURS ===================== -->
+      @if (cast().length) {
+        <section>
+          <h3>Têtes d'affiche</h3>
+          <div class="cast">
+            @for (actor of cast(); track actor.id) {
+              <div class="actor">
+                <div class="photo">
+                  @if (actor.profile_path) {
+                    <img [src]="tmdb.imageUrl(actor.profile_path, 'w185')" [alt]="actor.name" loading="lazy" />
+                  } @else {
+                    <span>{{ initials(actor.name) }}</span>
+                  }
+                </div>
+                <strong>{{ actor.name }}</strong>
+                <small>{{ actor.character }}</small>
+              </div>
+            }
+          </div>
+        </section>
+      }
+    </div>
+  }
+
+</ion-content>

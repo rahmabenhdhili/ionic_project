@@ -6,7 +6,7 @@ import {
   AlertController
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { logOutOutline, filmOutline, personCircleOutline } from 'ionicons/icons';
+import { logOutOutline, filmOutline, arrowForward,personCircleOutline } from 'ionicons/icons';
 
 import { Auth } from '../services/auth';
 
@@ -23,7 +23,7 @@ export class HomePage {
     private router: Router,
     private alertCtrl: AlertController
   ) {
-    addIcons({ logOutOutline, filmOutline, personCircleOutline });
+     addIcons({ logOutOutline, filmOutline, arrowForward,personCircleOutline });
   }
 
   // E-mail de l'utilisateur connecté
