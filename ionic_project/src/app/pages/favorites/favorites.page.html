@@ -1,0 +1,47 @@
+<ion-content [fullscreen]="true">
+  <div class="page">
+
+    <header class="head">
+      <ion-buttons>
+        <ion-back-button defaultHref="/home" text=""></ion-back-button>
+      </ion-buttons>
+      <div>
+        <p class="label">MA PLAYLIST</p>
+        <h1>Mes films <span class="accent">favoris</span></h1>
+      </div>
+    </header>
+
+    @if (loading()) {
+      <div class="center"><ion-spinner name="crescent"></ion-spinner></div>
+    } @else if (tabFavorites().length === 0) {
+      <div class="empty">
+        <ion-icon name="heart"></ion-icon>
+        <p>Votre playlist est vide.<br />Ouvrez un film et appuyez sur « Ajouter à mes favoris ».</p>
+        <ion-button routerLink="/home">Découvrir des films</ion-button>
+      </div>
+    } @else {
+      <p class="count">{{ tabFavorites().length }} film{{ tabFavorites().length > 1 ? 's' : '' }}</p>
+
+      <div class="list">
+        @for (movie of tabFavorites(); track movie.id) {
+          <a class="row" [routerLink]="['/movies', movie.id]">
+            @if (movie.poster_path) {
+              <img [src]="tmdb.imageUrl(movie.poster_path, 'w185')" [alt]="movie.title" />
+            } @else {
+              <div class="no-poster"><ion-icon name="film-outline"></ion-icon></div>
+            }
+            <div class="info">
+              <h4>{{ movie.title }}</h4>
+              <p>{{ year(movie) }} · <ion-icon name="star"></ion-icon> {{ movie.vote_average.toFixed(1) }}</p>
+              <p class="genres">{{ movie.genres.slice(0, 3).map(g => g.name).join(' · ') }}</p>
+            </div>
+            <ion-button fill="clear" class="del" (click)="remove(movie, $event)" aria-label="Retirer">
+              <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+            </ion-button>
+          </a>
+        }
+      </div>
+    }
+
+  </div>
+</ion-content>

@@ -138,7 +138,8 @@ export class MovieDetailsPage implements OnInit {
         this.isFavorite.set(true);
         this.showToast('Ajouté à vos favoris ✓', 'success');
       }
-    } catch {
+        } catch (err: any) {
+      console.error('Erreur favoris :', err?.code, err?.message);   // ← nouvelle ligne
       this.showToast('Action impossible. Réessayez.', 'danger');
     } finally {
       this.busy.set(false);
