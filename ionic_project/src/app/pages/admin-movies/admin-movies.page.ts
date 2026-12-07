@@ -6,7 +6,8 @@ import {
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { addOutline, closeCircle, trashOutline, filmOutline } from 'ionicons/icons';
-
+import { firstValueFrom } from 'rxjs';                                
+import { normalizeTitle } from '../../utils/normalize';              
 import { Tmdb } from '../../services/tmdb';
 import { CustomMovies } from '../../services/custom-movies';
 import { CustomMovie } from '../../models/custom-movie.model';
@@ -52,6 +53,7 @@ export class AdminMoviesPage implements OnInit {
   tabMovies = signal<CustomMovie[]>([]);    // films déjà ajoutés par l'admin
   loading = signal(true);
   saving = signal(false);
+  duplicateMsg = signal('');                // message affiché si le film existe déjà
 
   constructor() {
     addIcons({ addOutline, closeCircle, trashOutline, filmOutline });
@@ -96,7 +98,15 @@ export class AdminMoviesPage implements OnInit {
       return;
     }
     const v = this.addMovieForm.value;
-
+    // ---------- Vérification des doublons (AVANT d'écrire dans Firestore) ----------
+    this.duplicateMsg.set('');
+    this.saving.set(true);
+    const duplicate = await this.findDuplicate(v.title!, Number(v.release_date!.slice(0, 4)));
+    if (duplicate) {
+      this.duplicateMsg.set(duplicate);
+      this.saving.set(false);
+      return;
+    }
     // Les noms de genres viennent de la liste TMDB (id → nom)
     const genres = this.tabGenres().filter(g => v.genreIds!.includes(g.id));
 
@@ -120,7 +130,7 @@ export class AdminMoviesPage implements OnInit {
       createdAt: Date.now()
     };
 
-    this.saving.set(true);
+    
     try {
       await this.moviesService.add(movie);
       this.showToast('Film ajouté au catalogue ✓', 'success');
@@ -133,10 +143,30 @@ export class AdminMoviesPage implements OnInit {
       this.saving.set(false);
     }
   }
+  // Retourne un message si le film existe déjà, sinon null.
+  // Deux films sont "le même" s'ils ont le même titre (normalisé) ET la même année.
+  private async findDuplicate(title: string, year: number): Promise<string | null> {
+    const key = normalizeTitle(title);
 
+    // 1) Déjà ajouté par un admin ? (liste déjà en mémoire : aucune requête)
+    const local = this.tabMovies().find(m =>
+      normalizeTitle(m.title) === key && Number(m.release_date.slice(0, 4)) === year
+    );
+    if (local) return `« ${local.title} » (${year}) a déjà été ajouté au catalogue.`;
+
+    // 2) Existe-t-il déjà sur TMDB ? (une seule requête)
+    try {
+      const found = await firstValueFrom(this.tmdb.findByTitleAndYear(title, year));
+      if (found) return `« ${found.title} » (${year}) existe déjà dans la base TMDB : inutile de l'ajouter.`;
+    } catch {
+      // TMDB injoignable : on ne bloque pas l'admin pour autant
+    }
+    return null;
+  }
   private resetForm() {
     this.addMovieForm.reset({ title: '', release_date: '', overview: '', vote_average: 7, runtime: 120, poster_path: '', genreIds: [] });
     this.tabActors = [];
+    this.duplicateMsg.set('');
   }
 
   // ---------- Supprimer un film (avec confirmation) ----------

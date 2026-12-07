@@ -65,3 +65,10 @@ h2 { margin: 28px 0 12px; font-size: 16px; font-weight: 700; color: $muted; }
 }
 
 .center, .empty { text-align: center; color: $muted; padding: 20px; }
+/* Message "ce film existe déjà" */
+.duplicate {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(248, 113, 113, 0.12);
+  border: 1px solid rgba(248, 113, 113, 0.4);
+}

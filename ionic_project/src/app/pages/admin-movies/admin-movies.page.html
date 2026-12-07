@@ -15,7 +15,8 @@
 
     <!-- ===== Formulaire ===== -->
     <form [formGroup]="addMovieForm" (ngSubmit)="submitHandler()" class="card">
-
+      <ion-input label="Titre du film" labelPlacement="floating" fill="outline"
+                 formControlName="title" (ionInput)="duplicateMsg.set('')"></ion-input>
       <ion-input label="Titre du film" labelPlacement="floating" fill="outline"
                  formControlName="title"></ion-input>
       @if (addMovieForm.controls.title.invalid && addMovieForm.controls.title.touched) {
@@ -75,7 +76,9 @@
           </ion-chip>
         }
       </div>
-
+      @if (duplicateMsg()) {
+        <p class="error duplicate">{{ duplicateMsg() }}</p>
+      }
       <ion-button type="submit" expand="block" [disabled]="saving()">
         {{ saving() ? 'Enregistrement…' : 'Ajouter au catalogue' }}
       </ion-button>
