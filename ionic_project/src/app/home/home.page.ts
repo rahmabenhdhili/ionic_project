@@ -6,7 +6,7 @@ import {
   AlertController
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { logOutOutline, filmOutline, arrowForward } from 'ionicons/icons';
+import { logOutOutline, filmOutline, arrowForward,personCircleOutline } from 'ionicons/icons';
 
 import { Auth } from '../services/auth';
 
@@ -23,7 +23,7 @@ export class HomePage {
     private router: Router,
     private alertCtrl: AlertController
   ) {
-     addIcons({ logOutOutline, filmOutline, arrowForward });
+     addIcons({ logOutOutline, filmOutline, arrowForward,personCircleOutline });
   }
 
   // E-mail de l'utilisateur connecté
@@ -34,7 +34,7 @@ export class HomePage {
   // Demande une confirmation avant de se déconnecter
   async confirmLogout() {
     const alert = await this.alertCtrl.create({
-      cssClass: 'logout-alert',                  // style personnalisé (global.scss)
+      cssClass: 'logout-alert',
       header: 'Déconnexion',
       message: 'Voulez-vous vraiment vous déconnecter ?',
       buttons: [

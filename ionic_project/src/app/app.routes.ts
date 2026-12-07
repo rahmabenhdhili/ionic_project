@@ -10,12 +10,12 @@ export const routes: Routes = [
   {
     path: 'login',
     loadComponent: () => import('./pages/login/login.page').then((m) => m.LoginPage),
-    canActivate: [guestGuard],   // déjà connecté → /home
+    canActivate: [guestGuard],
   },
   {
     path: 'register',
     loadComponent: () => import('./pages/register/register.page').then((m) => m.RegisterPage),
-    canActivate: [guestGuard],   // déjà connecté → /home
+    canActivate: [guestGuard],
   },
 
 
@@ -33,6 +33,11 @@ export const routes: Routes = [
   {
     path: 'home',
     loadComponent: () => import('./home/home.page').then((m) => m.HomePage),
-    canActivate: [authGuard],    // pas connecté → /login
+    canActivate: [authGuard],
+  },
+  {
+    path: 'profile',
+    loadComponent: () => import('./pages/profile/profile.page').then((m) => m.ProfilePage),
+    canActivate: [authGuard],    // réservé aux utilisateurs connectés
   },
 ];
