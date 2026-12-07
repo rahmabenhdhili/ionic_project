@@ -9,12 +9,14 @@ import {
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import {
-  logOutOutline, personCircleOutline, star, playCircle, searchOutline, sadOutline, refreshOutline, filmOutline
+  logOutOutline, personCircleOutline, star, playCircle, searchOutline, sadOutline, refreshOutline, filmOutline,
+  shieldCheckmarkOutline
 } from 'ionicons/icons';
 import { Observable } from 'rxjs';
 
 import { Tmdb } from '../../services/tmdb';
 import { Auth } from '../../services/auth';
+import { Profile } from '../../services/profile';
 import { Genre, Movie, MoviePage } from '../../models/movie.model';
 
 @Component({
@@ -37,6 +39,7 @@ export class MoviesPage implements OnInit {
   selectedGenre = signal<Genre | null>(null);  // genre choisi (null = tous)
   loading       = signal(true);
   error         = signal('');
+  isAdmin       = signal(false);               // vrai si l'utilisateur connecté est admin
 
   private page = 1;
   private totalPages = 1;
@@ -77,10 +80,14 @@ export class MoviesPage implements OnInit {
   constructor(
     public tmdb: Tmdb,
     private authService: Auth,
+    private profileService: Profile,
     private router: Router,
     private alertCtrl: AlertController
   ) {
-    addIcons({ logOutOutline, personCircleOutline, star, playCircle, searchOutline, sadOutline, refreshOutline, filmOutline });
+    addIcons({
+      logOutOutline, personCircleOutline, star, playCircle, searchOutline, sadOutline, refreshOutline, filmOutline,
+      shieldCheckmarkOutline
+    });
   }
 
   ngOnInit() {
@@ -88,6 +95,28 @@ export class MoviesPage implements OnInit {
       next: (genres) => this.tabGenres.set(genres)
     });
     this.loadMovies();
+  }
+
+  // ---------- Rôle de l'utilisateur (bouton Administration) ----------
+
+  // Appelé par Ionic à chaque arrivée sur la page : on revérifie le rôle
+  ionViewWillEnter() {
+    this.checkAdmin();
+  }
+
+  // Lit le profil dans Firestore et regarde si role === 'admin'
+  private async checkAdmin() {
+    const uid = this.authService.getCurrentUser()?.uid;
+    if (!uid) {
+      this.isAdmin.set(false);
+      return;
+    }
+    try {
+      const profile = await this.profileService.getProfile(uid);
+      this.isAdmin.set(profile?.role === 'admin');
+    } catch {
+      this.isAdmin.set(false);
+    }
   }
 
   // ---------- Chargement des films ----------
@@ -185,6 +214,7 @@ export class MoviesPage implements OnInit {
   // Déconnexion puis retour à la page Login
   private async logout() {
     await this.authService.logout();
+    this.isAdmin.set(false);
     this.router.navigateByUrl('/login', { replaceUrl: true });
   }
 
