@@ -27,11 +27,18 @@ export interface MatchDetails {
   years: number;
 }
 
+// Un film que les deux utilisateurs ont en favori
+export interface CommonMovie {
+  id: number;
+  title: string;
+  poster_path: string | null;
+}
+
 // Résultat de la comparaison de deux playlists
 export interface MatchScore {
   score: number;               // score global en %
   details: MatchDetails;
-  commonMovies: string[];      // titres des films en commun
+  commonMovies: CommonMovie[]; // films en commun (avec l'affiche)
   commonGenres: string[];      // genres aimés par les deux
   commonActors: string[];      // acteurs en commun
 }
@@ -117,7 +124,9 @@ export function computeMatch(a: FavoriteMovie[], b: FavoriteMovie[]): MatchScore
       actors: Math.round(actors * 100),
       years: Math.round(years * 100)
     },
-    commonMovies: a.filter(m => filmsB.has(m.id)).map(m => m.title),
+    commonMovies: a
+      .filter(m => filmsB.has(m.id))
+      .map(m => ({ id: m.id, title: m.title, poster_path: m.poster_path })),
     commonGenres: [...genresA.keys()].filter(id => genresB.has(id)).map(id => genreNames.get(id) ?? ''),
     commonActors: [...actorsA].filter(id => actorsB.has(id)).map(id => actorNames.get(id) ?? '')
   };

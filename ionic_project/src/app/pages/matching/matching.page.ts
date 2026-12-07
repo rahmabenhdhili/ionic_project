@@ -5,11 +5,12 @@ import {
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import {
-  person, peopleOutline, refreshOutline, heartOutline, filmOutline,
-  pricetagOutline, starOutline, sadOutline
+  person, refreshOutline, heartOutline, filmOutline, pricetagOutline,
+  starOutline, sadOutline, calendarOutline, peopleOutline, sparkles
 } from 'ionicons/icons';
 
 import { Auth } from '../../services/auth';
+import { Tmdb } from '../../services/tmdb';
 import { Matching, MatchResult, MATCH_THRESHOLD } from '../../services/matching';
 
 @Component({
@@ -22,19 +23,23 @@ export class MatchingPage {
 
   readonly threshold = MATCH_THRESHOLD;
 
-  results: MatchResult[] = [];   // tous les autres utilisateurs, triés par score
-  myCount = 0;                   // nombre de mes favoris
+  results: MatchResult[] = [];     // tous les autres utilisateurs, triés par score
+  myCount = 0;                     // nombre de mes favoris
   loading = true;
-  showAll = false;               // false = seulement > 75 %
+  showAll = false;                 // false = seulement > 75 %
 
   // Injection des dépendances via le constructeur (méthode du cours)
   constructor(
+    public tmdb: Tmdb,
     private matchingService: Matching,
     private authService: Auth,
     private toastCtrl: ToastController,
     private cdr: ChangeDetectorRef    // pour rafraîchir l'écran après un await
   ) {
-    addIcons({ person, peopleOutline, refreshOutline, heartOutline, filmOutline, pricetagOutline, starOutline, sadOutline });
+    addIcons({
+      person, refreshOutline, heartOutline, filmOutline, pricetagOutline,
+      starOutline, sadOutline, calendarOutline, peopleOutline, sparkles
+    });
   }
 
   // Appelé par Ionic à chaque arrivée sur la page (les favoris ont pu changer)
@@ -74,11 +79,8 @@ export class MatchingPage {
     this.showAll = value;
   }
 
-  // Couleur de l'anneau selon le score
-  scoreColor(score: number): string {
-    if (score > this.threshold) return '#2ee59d';   // vert : c'est un match
-    if (score >= 50) return '#ffc94d';              // doré : moyen
-    return '#ff6b81';                               // rouge : faible
+  isMatch(r: MatchResult): boolean {
+    return r.score > this.threshold;
   }
 
   private async showToast(message: string) {
