@@ -46,10 +46,14 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/admin-users/admin-users.page').then((m) => m.AdminUsersPage),
     canActivate: [adminGuard],   // réservé à l'administrateur
   },
-
-    {
+  {
     path: 'favorites',
     loadComponent: () => import('./pages/favorites/favorites.page').then((m) => m.FavoritesPage),
     canActivate: [authGuard],
+  },
+  {
+    path: 'matching',
+    loadComponent: () => import('./pages/matching/matching.page').then((m) => m.MatchingPage),
+    canActivate: [authGuard],    // réservé aux utilisateurs connectés
   },
 ];
