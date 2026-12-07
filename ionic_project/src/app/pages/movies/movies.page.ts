@@ -10,7 +10,7 @@ import {
 import { addIcons } from 'ionicons';
 import {
   logOutOutline, personCircleOutline, star, playCircle, searchOutline, sadOutline, refreshOutline, filmOutline,
-  shieldCheckmarkOutline
+  shieldCheckmarkOutline, heartOutline
 } from 'ionicons/icons';
 import { Observable } from 'rxjs';
 
@@ -86,7 +86,7 @@ export class MoviesPage implements OnInit {
   ) {
     addIcons({
       logOutOutline, personCircleOutline, star, playCircle, searchOutline, sadOutline, refreshOutline, filmOutline,
-      shieldCheckmarkOutline
+      shieldCheckmarkOutline, heartOutline
     });
   }
 

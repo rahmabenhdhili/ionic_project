@@ -1,15 +1,18 @@
-import { Component, OnInit, computed, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';   
 import { ActivatedRoute } from '@angular/router';
 import {
-  IonContent, IonBackButton, IonButtons, IonIcon, IonButton
+  IonContent, IonBackButton, IonButtons, IonIcon, IonButton, ToastController   
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import {
-  star, timeOutline, calendarOutline, personOutline, sadOutline, refreshOutline, filmOutline
+  star, timeOutline, calendarOutline, personOutline, sadOutline, refreshOutline, filmOutline,
+  heart, heartOutline                                                            // + 2 icônes
 } from 'ionicons/icons';
 
 import { Tmdb } from '../../services/tmdb';
 import { MovieDetails } from '../../models/movie.model';
+import { Auth } from '../../services/auth';              // + 2 imports
+import { Favorites } from '../../services/favorites';
 
 @Component({
   selector: 'app-movie-details',
@@ -24,6 +27,12 @@ export class MovieDetailsPage implements OnInit {
   error   = signal('');
 
   private movieId = 0;
+    // ---------- Favoris ----------
+  private authService = inject(Auth);
+  private favService = inject(Favorites);
+  private toastCtrl = inject(ToastController);
+  isFavorite = signal(false);     // ce film est-il dans ma playlist ?
+  busy = signal(false);           // clic en cours de traitement
 
   // ---------- Valeurs calculées à partir du film ----------
 
@@ -63,7 +72,10 @@ export class MovieDetailsPage implements OnInit {
     private route: ActivatedRoute,
     public tmdb: Tmdb
   ) {
-    addIcons({ star, timeOutline, calendarOutline, personOutline, sadOutline, refreshOutline, filmOutline });
+        addIcons({
+      star, timeOutline, calendarOutline, personOutline, sadOutline, refreshOutline, filmOutline,
+      heart, heartOutline
+    });
   }
 
   ngOnInit() {
@@ -80,6 +92,7 @@ export class MovieDetailsPage implements OnInit {
       next: (movie) => {
         this.movie.set(movie);
         this.loading.set(false);
+        this.checkFavorite(movie.id);
       },
       error: (err) => {
         console.error('Erreur de chargement du film :', err);
@@ -94,5 +107,47 @@ export class MovieDetailsPage implements OnInit {
   // Initiales affichées quand un acteur n'a pas de photo
   initials(name: string): string {
     return name.split(' ').map(part => part[0]).slice(0, 2).join('');
+  }
+  // ---------- Favoris ----------
+
+  // Au chargement : le film est-il déjà dans ma playlist ? (pour colorer le cœur)
+  private async checkFavorite(movieId: number) {
+    const uid = this.authService.getCurrentUser()?.uid;
+    if (!uid) return;
+    try {
+      this.isFavorite.set(await this.favService.isFavorite(uid, movieId));
+    } catch {
+      this.isFavorite.set(false);
+    }
+  }
+
+  // Clic sur le bouton cœur : ajoute ou retire le film de ma playlist
+  async toggleFavorite() {
+    const movie = this.movie();
+    const uid = this.authService.getCurrentUser()?.uid;
+    if (!movie || !uid) return;
+
+    this.busy.set(true);
+    try {
+      if (this.isFavorite()) {
+        await this.favService.remove(uid, movie.id);
+        this.isFavorite.set(false);
+        this.showToast('Retiré de vos favoris', 'medium');
+      } else {
+        await this.favService.add(uid, this.favService.fromDetails(movie));
+        this.isFavorite.set(true);
+        this.showToast('Ajouté à vos favoris ✓', 'success');
+      }
+        } catch (err: any) {
+      console.error('Erreur favoris :', err?.code, err?.message);   // ← nouvelle ligne
+      this.showToast('Action impossible. Réessayez.', 'danger');
+    } finally {
+      this.busy.set(false);
+    }
+  }
+
+  private async showToast(message: string, color: 'success' | 'danger' | 'medium') {
+    const toast = await this.toastCtrl.create({ message, duration: 2000, color, position: 'top' });
+    await toast.present();
   }
 }
