@@ -443,3 +443,18 @@ ion-button.retry {
   from { background-position: 150% 0; }
   to   { background-position: -50% 0; }
 }
+.fav-btn {
+  --background: rgba(8, 20, 62, 0.6);
+  --border-radius: 999px;
+  --color: #fff;
+  --border-color: rgba(147, 197, 253, 0.35);
+  --border-width: 1px;
+  --border-style: solid;
+  margin: 14px 0 0;
+  font-weight: 600;
+
+  &.active {
+    --background: #e11d48;
+    --border-color: #e11d48;
+  }
+}
