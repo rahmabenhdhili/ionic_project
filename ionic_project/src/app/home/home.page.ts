@@ -1,12 +1,12 @@
 import { Component } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import {
   IonHeader, IonToolbar, IonTitle, IonContent,
   IonButtons, IonButton, IonIcon,
   AlertController
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { logOutOutline, filmOutline } from 'ionicons/icons';
+import { logOutOutline, filmOutline, arrowForward } from 'ionicons/icons';
 
 import { Auth } from '../services/auth';
 
@@ -14,7 +14,7 @@ import { Auth } from '../services/auth';
   selector: 'app-home',
   templateUrl: 'home.page.html',
   styleUrls: ['home.page.scss'],
-  imports: [IonHeader, IonToolbar, IonTitle, IonContent, IonButtons, IonButton, IonIcon],
+  imports: [RouterLink, IonHeader, IonToolbar, IonTitle, IonContent, IonButtons, IonButton, IonIcon],
 })
 export class HomePage {
 
@@ -23,7 +23,7 @@ export class HomePage {
     private router: Router,
     private alertCtrl: AlertController
   ) {
-    addIcons({ logOutOutline, filmOutline });
+     addIcons({ logOutOutline, filmOutline, arrowForward });
   }
 
   // E-mail de l'utilisateur connecté
