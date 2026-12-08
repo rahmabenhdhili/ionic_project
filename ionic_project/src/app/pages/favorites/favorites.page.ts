@@ -1,8 +1,8 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { IonContent, IonButtons, IonBackButton, IonButton, IonIcon, IonSpinner, ToastController } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { heart, trashOutline, filmOutline, star } from 'ionicons/icons';
+import { heart, heartOutline, filmOutline, star, pricetagOutline } from 'ionicons/icons';
 
 import { Auth } from '../../services/auth';
 import { Favorites } from '../../services/favorites';
@@ -25,8 +25,26 @@ export class FavoritesPage {
   tabFavorites = signal<FavoriteMovie[]>([]);
   loading = signal(true);
 
+  // ---------- Statistiques de la playlist (recalculées automatiquement) ----------
+
+  // Note moyenne des films favoris
+  avgRating = computed(() => {
+    const list = this.tabFavorites();
+    return list.length ? list.reduce((sum, m) => sum + m.vote_average, 0) / list.length : 0;
+  });
+
+  // Genre le plus présent dans la playlist
+  topGenre = computed(() => {
+    const counts = new Map<string, number>();
+    this.tabFavorites().forEach(m => m.genres.forEach(g => counts.set(g.name, (counts.get(g.name) ?? 0) + 1)));
+    let best = '';
+    let max = 0;
+    counts.forEach((count, name) => { if (count > max) { max = count; best = name; } });
+    return best;
+  });
+
   constructor() {
-    addIcons({ heart, trashOutline, filmOutline, star });
+    addIcons({ heart, heartOutline, filmOutline, star, pricetagOutline });
   }
 
   // Appelé par Ionic à chaque arrivée sur la page : on recharge la playlist
@@ -62,6 +80,11 @@ export class FavoritesPage {
 
   year(movie: FavoriteMovie): string {
     return movie.release_date ? movie.release_date.slice(0, 4) : '—';
+  }
+
+  // Les 2 premiers genres d'un film, pour l'affiche
+  genres(movie: FavoriteMovie): string {
+    return movie.genres.slice(0, 2).map(g => g.name).join(' · ');
   }
 
   private async showToast(message: string, color: 'success' | 'danger') {

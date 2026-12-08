@@ -1,0 +1,485 @@
+/* =========================================================
+   Couleurs (même thème bleu que le catalogue)
+   ========================================================= */
+$bg:     #030a2a;
+$navy:   #0a1640;
+$accent: #3b82f6;
+$cyan:   #38bdf8;
+$light:  #7dd3fc;
+$gold:   #ffc94d;
+$muted:  #94a3b8;
+$border: rgba(147, 197, 253, 0.2);
+
+ion-content {
+  --background:
+    radial-gradient(ellipse 80% 40% at 15% -5%, rgba(59, 130, 246, 0.3), transparent 60%),
+    radial-gradient(ellipse 60% 35% at 100% 10%, rgba(56, 189, 248, 0.14), transparent 60%),
+    #{$bg};
+}
+
+.page {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: calc(env(safe-area-inset-top) + 12px) clamp(14px, 4vw, 32px) 40px;
+  color: #fff;
+}
+
+.accent {
+  background: linear-gradient(90deg, $cyan, $accent);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* =========================================================
+   EN-TÊTE
+   ========================================================= */
+.head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 20px;
+
+  ion-back-button {
+    --color: #fff;
+    --icon-font-size: 24px;
+  }
+}
+
+.head-text {
+  flex: 1;
+  text-align: center;
+}
+
+.label {
+  margin: 0 0 6px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 4px;
+  color: $cyan;
+}
+
+.gold-line {
+  display: block;
+  width: 60px;
+  height: 2px;
+  margin: 0 auto 8px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, #{$gold}, transparent);
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(26px, 6vw, 34px);
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+ion-button.refresh {
+  --color: #{$light};
+  --border-radius: 50%;
+  --padding-start: 0;
+  --padding-end: 0;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1.5px solid transparent;
+  background:
+    linear-gradient(#{$navy}, #{$navy}) padding-box,
+    linear-gradient(135deg, #{$cyan}, #{$accent}) border-box;
+}
+
+.intro {
+  margin: 0 0 14px;
+  text-align: center;
+  font-size: 14px;
+  color: $muted;
+
+  strong {
+    color: #fff;
+  }
+}
+
+/* =========================================================
+   FILTRE
+   ========================================================= */
+.chips {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 20px;
+
+  button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    border-radius: 999px;
+    border: 1px solid $border;
+    background: rgba(255, 255, 255, 0.04);
+    color: rgba(255, 255, 255, 0.85);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+
+    &.on {
+      color: #fff;
+      border-color: transparent;
+      background: linear-gradient(90deg, $cyan, $accent);
+      box-shadow: 0 6px 18px rgba(59, 130, 246, 0.4);
+    }
+  }
+
+  .n {
+    min-width: 20px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    font-size: 11px;
+    background: rgba(0, 0, 0, 0.25);
+  }
+}
+
+/* =========================================================
+   GRILLE DES CARTES (1 colonne sur téléphone, 2 sur PC)
+   ========================================================= */
+.grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+
+@media (min-width: 820px) {
+  .grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+.card {
+  padding: 16px;
+  border-radius: 22px;
+  background:
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.018) 0 2px, transparent 2px 9px),
+    linear-gradient(180deg, #102056, #0a1640);
+  border: 1px solid $border;
+  transition: transform 0.25s, box-shadow 0.25s, border-color 0.25s;
+  animation: rise 0.45s ease-out both;
+
+  &:hover {
+    transform: translateY(-3px);
+    border-color: rgba(96, 165, 250, 0.5);
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.4);
+  }
+
+  /* Plus de 75 % : contour lumineux */
+  &.is-match {
+    border-color: rgba(56, 189, 248, 0.55);
+    box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.15), 0 10px 30px rgba(59, 130, 246, 0.18);
+  }
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.avatar {
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  border: 2px solid transparent;
+  background:
+    linear-gradient(#{$navy}, #{$navy}) padding-box,
+    linear-gradient(135deg, #{$cyan}, #{$accent}) border-box;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  ion-icon {
+    font-size: 26px;
+    color: $muted;
+  }
+}
+
+.who {
+  flex: 1;
+  min-width: 0;
+}
+
+.name {
+  font-size: 17px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sub {
+  font-size: 13px;
+  color: $muted;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+  color: #2a1d00;
+  background: linear-gradient(90deg, #ffd66b, #ffb547);
+}
+
+/* Anneau du score : bleu (> 75 %), orange (50 à 75 %), rouge (< 50 %) */
+.ring {
+  --value: 0;
+  --c1: #{$cyan};       /* début du dégradé */
+  --c2: #{$accent};     /* fin du dégradé */
+  width: 66px;
+  height: 66px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(closest-side, #0c1a4a 80%, transparent 82%),
+    conic-gradient(var(--c1), var(--c2) calc(var(--value) * 1%), rgba(255, 255, 255, 0.08) 0);
+
+  span {
+    font-size: 18px;
+    font-weight: 800;
+  }
+
+  small {
+    font-size: 11px;
+    color: $muted;
+  }
+
+  /* De 50 à 75 % : orange */
+  &.mid {
+    --c1: #fbbf24;
+    --c2: #f97316;
+
+    span { color: #fdba74; }
+  }
+
+  /* Moins de 50 % : rouge */
+  &.low {
+    --c1: #fb7185;
+    --c2: #ef4444;
+
+    span { color: #fca5a5; }
+  }
+}
+
+/* 4 critères en petites tuiles */
+.criteria {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin: 14px 0 4px;
+}
+
+.crit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 10px 4px 8px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+
+  ion-icon {
+    font-size: 16px;
+    color: $light;
+  }
+
+  b {
+    font-size: 15px;
+    font-weight: 800;
+  }
+
+  span {
+    font-size: 10px;
+    color: $muted;
+  }
+
+  .bar {
+    display: block;
+    width: 70%;
+    height: 3px;
+    margin-top: 5px;
+    border-radius: 2px;
+    background: rgba(255, 255, 255, 0.08);
+    overflow: hidden;
+
+    i {
+      display: block;
+      height: 100%;
+      border-radius: 2px;
+      background: linear-gradient(90deg, $cyan, $accent);
+    }
+  }
+}
+
+/* Films en commun : petites affiches */
+.section {
+  margin: 12px 0 8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: $muted;
+}
+
+.posters {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mini {
+  width: 46px;
+  aspect-ratio: 2 / 3;
+  border-radius: 8px;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: rgba(96, 165, 250, 0.08);
+  border: 1px solid $border;
+  transition: transform 0.2s;
+
+  &:hover {
+    transform: translateY(-3px);
+  }
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  ion-icon {
+    color: $muted;
+  }
+}
+
+.more {
+  font-size: 13px;
+  font-weight: 700;
+  color: $light;
+}
+
+/* Genres et acteurs en commun */
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.tag {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  color: #dbeafe;
+  background: rgba(56, 189, 248, 0.1);
+  border: 1px solid rgba(56, 189, 248, 0.22);
+}
+
+.actors {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 10px 0 0;
+  font-size: 12px;
+  color: $muted;
+
+  ion-icon {
+    color: $gold;
+  }
+}
+
+/* =========================================================
+   ÉTATS : chargement / vide
+   ========================================================= */
+.center {
+  display: grid;
+  place-items: center;
+  padding: 60px 0;
+
+  ion-spinner {
+    color: $cyan;
+  }
+}
+
+.empty {
+  max-width: 420px;
+  margin: 30px auto 0;
+  text-align: center;
+  color: $muted;
+
+  &.wide {
+    grid-column: 1 / -1;
+  }
+
+  h2 {
+    margin: 16px 0 6px;
+    font-size: 19px;
+    color: #fff;
+  }
+
+  p {
+    margin: 0 0 18px;
+    line-height: 1.5;
+  }
+}
+
+.empty-icon {
+  width: 84px;
+  height: 84px;
+  margin: 0 auto;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid transparent;
+  background:
+    linear-gradient(#{$navy}, #{$navy}) padding-box,
+    linear-gradient(135deg, #{$cyan}, #{$accent}) border-box;
+
+  ion-icon {
+    font-size: 38px;
+    color: $light;
+  }
+}
+
+ion-button.primary {
+  --background: linear-gradient(90deg, #{$cyan} 0%, #{$accent} 100%);
+  --color: #fff;
+  --border-radius: 999px;
+  --box-shadow: 0 10px 24px rgba(59, 130, 246, 0.4);
+  height: 46px;
+  font-weight: 700;
+  text-transform: none;
+}
+
+/* Petit téléphone : critères sur 2 lignes */
+@media (max-width: 380px) {
+  .criteria { grid-template-columns: repeat(2, 1fr); }
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: none; }
+}
