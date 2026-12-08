@@ -10,7 +10,6 @@ import {
 import { addIcons } from 'ionicons';
 import {
   logOutOutline, personCircleOutline, star, playCircle, searchOutline, sadOutline, refreshOutline, filmOutline,
-  
   shieldCheckmarkOutline, heartOutline, peopleOutline, addCircleOutline
 } from 'ionicons/icons';
 import { Observable } from 'rxjs';
@@ -45,6 +44,7 @@ export class MoviesPage implements OnInit {
 
   private page = 1;
   private totalPages = 1;
+  private loaded = false;                      // vrai après le premier chargement
 
   // Cartes grises affichées pendant le chargement
   skeletons = Array.from({ length: 8 });
@@ -89,7 +89,6 @@ export class MoviesPage implements OnInit {
   ) {
     addIcons({
       logOutOutline, personCircleOutline, star, playCircle, searchOutline, sadOutline, refreshOutline, filmOutline,
-   
       shieldCheckmarkOutline, heartOutline, peopleOutline, addCircleOutline
     });
   }
@@ -106,6 +105,8 @@ export class MoviesPage implements OnInit {
   // Appelé par Ionic à chaque arrivée sur la page : on revérifie le rôle
   ionViewWillEnter() {
     this.checkAdmin();
+    // Retour sur la page (ex. après un ajout par l'admin) : on recharge ses films
+    if (this.loaded) this.refreshCustomMovies();
   }
 
   // Lit le profil dans Firestore et regarde si role === 'admin'
@@ -142,16 +143,16 @@ export class MoviesPage implements OnInit {
     this.error.set('');
 
     this.request(1).subscribe({
-     next: async (response) => {
-  // Les films ajoutés par l'admin passent en premier
-  const custom = await this.customMovies();
+      next: async (response) => {
+        // Les films ajoutés par l'admin passent en premier
+        const custom = await this.customMovies();
 
-  this.tabMovies.set([...custom, ...response.results]);
-
-  this.totalPages = response.total_pages;
-  this.loading.set(false);
-  onDone?.();
-},
+        this.tabMovies.set([...custom, ...response.results]);
+        this.totalPages = response.total_pages;
+        this.loading.set(false);
+        this.loaded = true;
+        onDone?.();
+      },
       error: (err) => {
         console.error('Erreur de chargement des films :', err);
         this.error.set(err?.status === 401
@@ -163,24 +164,30 @@ export class MoviesPage implements OnInit {
     });
   }
 
-  // Films ajoutés par l'admin
-private async customMovies(): Promise<Movie[]> {
-  if (this.query()) return [];
+  // Films ajoutés par l'admin (filtrés selon la recherche ou le genre choisi)
+  private async customMovies(): Promise<Movie[]> {
+    try {
+      const query = this.query().toLowerCase();
+      const genre = this.selectedGenre();
 
-  try {
-    const genre = this.selectedGenre();
-
-    const all = (await this.customService.getAll())
-      .map(m => this.customService.toMovie(m));
-
-    return genre
-      ? all.filter(m => m.genre_ids.includes(genre.id))
-      : all;
-
-  } catch {
-    return [];
+      return (await this.customService.getAll())
+        .map(m => this.customService.toMovie(m))
+        .filter(m => !query || m.title.toLowerCase().includes(query))
+        .filter(m => !genre || m.genre_ids.includes(genre.id));
+    } catch {
+      return [];
+    }
   }
-}
+
+  // Met à jour seulement les films de l'admin, sans recharger toute la liste TMDB
+  private async refreshCustomMovies() {
+    const custom = await this.customMovies();
+    this.tabMovies.update(list => [
+      ...custom,
+      ...list.filter(m => !this.customService.isCustom(m.id))
+    ]);
+  }
+
   // Défilement infini : ajoute la page suivante à la fin de la liste
   loadMore(event: InfiniteScrollCustomEvent) {
     if (this.page >= this.totalPages) {
