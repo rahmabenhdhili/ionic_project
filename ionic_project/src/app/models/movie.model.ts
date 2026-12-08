@@ -13,6 +13,7 @@ export interface Genre {
 export interface Movie {
   id: number;
   title: string;
+  original_title?: string;   // titre original (renvoyé par TMDB, absent des films admin)
   overview: string;
   poster_path: string | null;
   backdrop_path: string | null;

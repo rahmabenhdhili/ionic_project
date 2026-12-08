@@ -1,0 +1,74 @@
+$cyan:  #4fc3ff;
+$text:  #f5f7ff;
+$muted: #8e9bc7;
+$red:   #ff6b81;
+
+ion-content { --background: #040b1f; }
+
+.admin {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: calc(env(safe-area-inset-top) + 12px) 16px 40px;
+  color: $text;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 20px;
+  ion-back-button { --color: #fff; --icon-font-size: 24px; }
+}
+.head-text { flex: 1; text-align: center; padding-right: 44px; }
+.label { margin: 0 0 6px; font-size: 11px; font-weight: 800; letter-spacing: 4px; color: $cyan; }
+.gold-line {
+  display: block; width: 60px; height: 2px; margin: 0 auto 8px; border-radius: 2px;
+  background: linear-gradient(90deg, transparent, #ffc94d, transparent);
+}
+h1 { margin: 0; font-size: 26px; font-weight: 800; }
+h2 { margin: 28px 0 12px; font-size: 16px; font-weight: 700; color: $muted; }
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  border-radius: 20px;
+  background: linear-gradient(180deg, #102056, #0a1640);
+  border: 1px solid rgba(79, 195, 255, 0.2);
+
+  ion-input, ion-textarea, ion-select {
+    --color: #{$text};
+    --background: rgba(255, 255, 255, 0.04);
+  }
+}
+
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.actor-row { display: flex; gap: 8px; align-items: center; ion-input { flex: 1; } }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.error { margin: -8px 0 0; font-size: 12px; color: $red; }
+.preview { width: 120px; border-radius: 10px; }
+
+.movie-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  margin-bottom: 8px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+
+  img, .no-poster { width: 46px; height: 68px; border-radius: 8px; object-fit: cover; flex-shrink: 0; }
+  .no-poster { display: grid; place-items: center; background: #102056; color: $muted; }
+  .info { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .info span { font-size: 12px; color: $muted; }
+}
+
+.center, .empty { text-align: center; color: $muted; padding: 20px; }
+/* Message "ce film existe déjà" */
+.duplicate {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(248, 113, 113, 0.12);
+  border: 1px solid rgba(248, 113, 113, 0.4);
+}

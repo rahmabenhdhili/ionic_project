@@ -3,7 +3,8 @@ import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Observable, map, shareReplay } from 'rxjs';
 
 import { environment } from '../../environments/environment';
-import { Genre, MovieDetails, MoviePage } from '../models/movie.model';
+import { Genre, Movie, MovieDetails, MoviePage } from '../models/movie.model';
+import { normalizeTitle } from '../utils/normalize';
 
 // Tailles d'images proposées par TMDB
 export type ImageSize = 'w185' | 'w342' | 'w500' | 'w780' | 'original';
@@ -35,6 +36,21 @@ export class Tmdb {
   searchMovies(query: string, page: number = 1): Observable<MoviePage> {
     return this.get<MoviePage>('/search/movie', { query, page, include_adult: false });
   }
+  // Détection de doublon : ce film (même titre, même année de sortie) existe-t-il déjà sur TMDB ?
+  // Une seule requête : TMDB filtre déjà par année, on compare ensuite les titres.
+  findByTitleAndYear(title: string, year: number): Observable<Movie | undefined> {
+    const key = normalizeTitle(title);
+    return this.get<MoviePage>('/search/movie', {
+      query: title,
+      primary_release_year: year,
+      include_adult: false
+    }).pipe(
+      map(response => response.results.find(m =>
+        m.release_date?.startsWith(String(year)) &&
+        (normalizeTitle(m.title) === key || normalizeTitle(m.original_title ?? '') === key)
+      ))
+    );
+  }
 
   // Films d'un genre donné, du plus populaire au moins populaire
   getMoviesByGenre(genreId: number, page: number = 1): Observable<MoviePage> {
@@ -61,9 +77,12 @@ export class Tmdb {
     return this.get<MovieDetails>(`/movie/${id}`, { append_to_response: 'credits' });
   }
 
-  // Construit l'adresse complète d'une image TMDB (ou '' s'il n'y en a pas)
+   // Construit l'adresse complète d'une image TMDB (ou '' s'il n'y en a pas)
   imageUrl(path: string | null, size: ImageSize = 'w342'): string {
-    return path ? `${environment.tmdb.imageUrl}/${size}${path}` : '';
+    if (!path) return '';
+    // Affiche d'un film ajouté par l'admin : c'est déjà une adresse complète
+    if (path.startsWith('http') || path.startsWith('data:')) return path;
+    return `${environment.tmdb.imageUrl}/${size}${path}`;
   }
 
   // Requête GET commune : ajoute le jeton et la langue française

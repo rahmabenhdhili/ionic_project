@@ -16,6 +16,9 @@
       <div class="actions">
         <!-- Administration (visible seulement par l'admin) -->
         @if (isAdmin()) {
+          <ion-button class="icon-btn" fill="clear" routerLink="/admin-movies" aria-label="Ajouter un film">
+            <ion-icon slot="icon-only" name="add-circle-outline"></ion-icon>
+          </ion-button>
           <ion-button class="icon-btn" fill="clear" routerLink="/admin-users" aria-label="Administration">
             <ion-icon slot="icon-only" name="shield-checkmark-outline"></ion-icon>
           </ion-button>

@@ -13,6 +13,7 @@ import { Tmdb } from '../../services/tmdb';
 import { MovieDetails } from '../../models/movie.model';
 import { Auth } from '../../services/auth';              // + 2 imports
 import { Favorites } from '../../services/favorites';
+import { CustomMovies } from '../../services/custom-movies';
 
 @Component({
   selector: 'app-movie-details',
@@ -31,6 +32,7 @@ export class MovieDetailsPage implements OnInit {
   private authService = inject(Auth);
   private favService = inject(Favorites);
   private toastCtrl = inject(ToastController);
+  private customService = inject(CustomMovies);
   isFavorite = signal(false);     // ce film est-il dans ma playlist ?
   busy = signal(false);           // clic en cours de traitement
 
@@ -84,25 +86,44 @@ export class MovieDetailsPage implements OnInit {
     this.loadMovie();
   }
 
-  loadMovie() {
-    this.loading.set(true);
-    this.error.set('');
+ async loadMovie() {
+  this.loading.set(true);
+  this.error.set('');
 
-    this.tmdb.getMovieDetails(this.movieId).subscribe({
-      next: (movie) => {
-        this.movie.set(movie);
-        this.loading.set(false);
-        this.checkFavorite(movie.id);
-      },
-      error: (err) => {
-        console.error('Erreur de chargement du film :', err);
-        this.error.set(err?.status === 404
-          ? "Ce film n'existe pas."
-          : 'Impossible de charger ce film.');
-        this.loading.set(false);
-      }
-    });
+  // Film ajouté par l'admin ? On le lit dans Firestore au lieu de TMDB
+  if (this.customService.isCustom(this.movieId)) {
+    try {
+      const custom = await this.customService.getById(this.movieId);
+
+      if (!custom) throw new Error('introuvable');
+
+      this.movie.set(custom);
+      this.loading.set(false);
+      this.checkFavorite(custom.id);
+    } catch {
+      this.error.set("Ce film n'existe pas.");
+      this.loading.set(false);
+    }
+
+    return;
   }
+
+  // Sinon, on récupère le film depuis TMDB
+  this.tmdb.getMovieDetails(this.movieId).subscribe({
+    next: (movie) => {
+      this.movie.set(movie);
+      this.loading.set(false);
+      this.checkFavorite(movie.id);
+    },
+    error: (err) => {
+      console.error('Erreur de chargement du film :', err);
+      this.error.set(err?.status === 404
+        ? "Ce film n'existe pas."
+        : 'Impossible de charger ce film.');
+      this.loading.set(false);
+    }
+  });
+}
 
   // Initiales affichées quand un acteur n'a pas de photo
   initials(name: string): string {

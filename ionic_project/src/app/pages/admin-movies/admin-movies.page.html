@@ -1,0 +1,113 @@
+<ion-content [fullscreen]="true">
+  <div class="admin">
+
+    <!-- ===== En-tête ===== -->
+    <header class="head">
+      <ion-buttons>
+        <ion-back-button defaultHref="/home" text=""></ion-back-button>
+      </ion-buttons>
+      <div class="head-text">
+        <p class="label">ADMINISTRATION</p>
+        <span class="gold-line"></span>
+        <h1>Ajouter un film</h1>
+      </div>
+    </header>
+
+    <!-- ===== Formulaire ===== -->
+    <form [formGroup]="addMovieForm" (ngSubmit)="submitHandler()" class="card">
+      <ion-input label="Titre du film" labelPlacement="floating" fill="outline"
+                 formControlName="title" (ionInput)="duplicateMsg.set('')"></ion-input>
+
+      @if (addMovieForm.controls.title.invalid && addMovieForm.controls.title.touched) {
+        <p class="error">Le titre est obligatoire (2 caractères minimum).</p>
+      }
+
+      <ion-input label="Date de sortie" labelPlacement="stacked" fill="outline" type="date"
+                 formControlName="release_date"></ion-input>
+      @if (addMovieForm.controls.release_date.invalid && addMovieForm.controls.release_date.touched) {
+        <p class="error">La date de sortie est obligatoire.</p>
+      }
+
+      <ion-select label="Genres" labelPlacement="floating" fill="outline" [multiple]="true"
+                  interface="alert" formControlName="genreIds">
+        @for (genre of tabGenres(); track genre.id) {
+          <ion-select-option [value]="genre.id">{{ genre.name }}</ion-select-option>
+        }
+      </ion-select>
+      @if (addMovieForm.controls.genreIds.invalid && addMovieForm.controls.genreIds.touched) {
+        <p class="error">Choisissez au moins un genre.</p>
+      }
+
+      <ion-textarea label="Synopsis" labelPlacement="floating" fill="outline" [autoGrow]="true"
+                    formControlName="overview"></ion-textarea>
+      @if (addMovieForm.controls.overview.invalid && addMovieForm.controls.overview.touched) {
+        <p class="error">Le synopsis est obligatoire (10 caractères minimum).</p>
+      }
+
+      <div class="row">
+        <ion-input label="Note /10" labelPlacement="floating" fill="outline" type="number"
+                   formControlName="vote_average"></ion-input>
+        <ion-input label="Durée (min)" labelPlacement="floating" fill="outline" type="number"
+                   formControlName="runtime"></ion-input>
+      </div>
+
+      <!-- Affiche : on colle une adresse (URL), l'aperçu s'affiche juste en dessous -->
+      <ion-input #inpPoster label="Affiche (URL de l'image)" labelPlacement="floating" fill="outline"
+                 type="url" formControlName="poster_path"></ion-input>
+      @if (inpPoster.value) {
+        <img class="preview" [src]="inpPoster.value" alt="Aperçu de l'affiche" />
+      }
+
+      <!-- Acteurs : on tape un nom puis on appuie sur Entrée (ou sur +) -->
+      <div class="actor-row">
+        <ion-input label="Acteurs (nom puis Entrée)" labelPlacement="floating" fill="outline"
+                   [(ngModel)]="inputActor"
+                   [ngModelOptions]="{ standalone: true }"
+                   (keyup.enter)="addActor()"></ion-input>
+        <ion-button type="button" fill="outline" (click)="addActor()" aria-label="Ajouter l'acteur">
+          <ion-icon slot="icon-only" name="add-outline"></ion-icon>
+        </ion-button>
+      </div>
+      <div class="chips">
+        @for (actor of tabActors; track $index) {
+          <ion-chip (click)="deleteActor($index)" color="primary">
+            {{ actor }} <ion-icon name="close-circle"></ion-icon>
+          </ion-chip>
+        }
+      </div>
+      @if (duplicateMsg()) {
+        <p class="error duplicate">{{ duplicateMsg() }}</p>
+      }
+      <ion-button type="submit" expand="block" [disabled]="saving()">
+        {{ saving() ? 'Vérification…' : 'Ajouter au catalogue' }}
+      </ion-button>
+    </form>
+
+    <!-- ===== Films déjà ajoutés ===== -->
+    <h2>Films ajoutés ({{ tabMovies().length }})</h2>
+
+    @if (loading()) {
+      <div class="center"><ion-spinner name="crescent"></ion-spinner></div>
+    } @else {
+      @for (movie of tabMovies(); track movie.id) {
+        <div class="movie-row">
+          @if (movie.poster_path) {
+            <img [src]="tmdbService.imageUrl(movie.poster_path, 'w185')" [alt]="movie.title" />
+          } @else {
+            <div class="no-poster"><ion-icon name="film-outline"></ion-icon></div>
+          }
+          <div class="info">
+            <strong>{{ movie.title }}</strong>
+            <span>{{ movie.release_date.slice(0, 4) }} · {{ movie.genres.map(g => g.name).join(' · ') }}</span>
+          </div>
+          <ion-button fill="clear" color="danger" (click)="confirmDelete(movie)" aria-label="Supprimer">
+            <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+          </ion-button>
+        </div>
+      } @empty {
+        <p class="empty">Aucun film ajouté pour l'instant.</p>
+      }
+    }
+
+  </div>
+</ion-content>
